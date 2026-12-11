@@ -1,0 +1,153 @@
+<?xml version="1.0"?>
+<robot name="rusty">
+
+  <!-- Materials -->
+  <material name="base_link_bottom">
+    <color rgba="0.247 0.247 0.247 1.0"/>
+  </material>
+  <material name="Wheel">
+    <color rgba="0.247 0.247 0.247 1.0"/>
+  </material>
+  <material name="Steel">
+    <color rgba="0.627 0.627 0.627 1.0"/>
+  </material>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.000665 0.002507 -0.009694" rpy="0 0 0"/>
+      <mass value="1.892239"/>
+      <inertia ixx="1.237293e-02" ixy="-1.901092e-05" ixz="4.099463e-05"
+               iyy="8.039565e-03" iyz="-4.472406e-04" izz="5.713277e-03"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rusty_description/meshes/rusty/base_link.obj" scale="0.01 0.01 0.01"/>
+      </geometry>
+      <material name="base_link_bottom"/>
+    </visual>
+    <collision>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rusty_description/meshes/rusty/base_link.obj" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_wheel_link">
+    <inertial>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <mass value="0.152865"/>
+      <inertia ixx="1.420334e-04" ixy="4.090460e-30" ixz="-6.138725e-20"
+               iyy="1.953800e-04" iyz="3.069363e-20" izz="1.420334e-04"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rusty_description/meshes/rusty/right_wheel_link.obj" scale="0.01 0.01 0.01"/>
+      </geometry>
+      <material name="Wheel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rusty_description/meshes/rusty/right_wheel_link.obj" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_wheel_link">
+    <inertial>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <mass value="0.152865"/>
+      <inertia ixx="1.420334e-04" ixy="4.090460e-30" ixz="-6.138725e-20"
+               iyy="1.953800e-04" iyz="3.069363e-20" izz="1.420334e-04"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rusty_description/meshes/rusty/left_wheel_link.obj" scale="0.01 0.01 0.01"/>
+      </geometry>
+      <material name="Wheel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rusty_description/meshes/rusty/left_wheel_link.obj" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="imu_link">
+    <inertial>
+      <origin xyz="0.001102 0.000375 -0.001207" rpy="0 0 0"/>
+      <mass value="0.012269"/>
+      <inertia ixx="1.000000e-06" ixy="4.225320e-09" ixz="3.668910e-08"
+               iyy="1.029578e-06" iyz="7.004889e-09" izz="1.714097e-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rusty_description/meshes/rusty/imu_link.obj" scale="0.01 0.01 0.01"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rusty_description/meshes/rusty/imu_link.obj" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="00_LD19_TOF_WAIFA">
+    <inertial>
+      <origin xyz="0.000076 -0.000038 -0.001989" rpy="0 0 0"/>
+      <mass value="0.110322"/>
+      <inertia ixx="2.916581e-05" ixy="-7.203782e-08" ixz="-6.585717e-08"
+               iyy="2.962614e-05" iyz="6.944680e-08" izz="3.346828e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rusty_description/meshes/lidar_link/00_LD19_TOF_WAIFA.obj" scale="0.01 0.01 0.01"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rusty_description/meshes/lidar_link/00_LD19_TOF_WAIFA.obj" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="-0.000564 -0.117000 -0.065436" rpy="0.000000 0.000000 -0.000000"/>
+    <axis xyz="0.000000 1.000000 0.000000"/>
+    <limit effort="100.0" velocity="1.00"/>
+  </joint>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="-0.000564 0.117000 -0.065436" rpy="0.000000 0.000000 -0.000000"/>
+    <axis xyz="-0.000000 1.000000 0.000000"/>
+    <limit effort="100.0" velocity="1.00"/>
+  </joint>
+
+  <joint name="base_imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0.000000 0.000000 0.000020" rpy="0.000000 -0.000000 0.000000"/>
+  </joint>
+
+  <joint name="base_lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="00_LD19_TOF_WAIFA"/>
+    <origin xyz="0.020000 -0.000000 0.119800" rpy="-0.000000 -0.000000 0.000000"/>
+  </joint>
+
+</robot>

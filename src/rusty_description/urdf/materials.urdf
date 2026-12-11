@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <material name="base_link_bottom">
+    <color rgba="0.247 0.247 0.247 1.0"/>
+  </material>
+  <material name="Wheel">
+    <color rgba="0.247 0.247 0.247 1.0"/>
+  </material>
+  <material name="Steel">
+    <color rgba="0.627 0.627 0.627 1.0"/>
+  </material>
+
+</robot>

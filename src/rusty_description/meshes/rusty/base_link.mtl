@@ -1,0 +1,512 @@
+# Merged MTL for base_link
+
+newmtl base_link__EPX_82_(with_Carbon_M2_M3_L1_3D_Printers)
+Kd 0.247059 0.247059 0.247059
+
+newmtl base_link__FR4
+Kd 0.266667 0.466667 0.400000
+
+newmtl base_link__Steel_-_Satin
+Kd 0.627451 0.627451 0.627451
+
+newmtl base_link__Bronze_-_Patina
+Kd 0.517647 0.411765 0.294118
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_1_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl P3XX_18_010_04_000000_P301_18_010_04_000000__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 5012_5012_0_00_15_00_00_03_0__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_17_2_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_2_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_17_2_1_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 3__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 4__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 5__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 6__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl SMD_3P_3213__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_3__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_3__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_3__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_4__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_4__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_4__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_LED_0603_R_Pocket002__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_LED_0603_R_Pad004__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_LED_0603_R_Fillet__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_LED_0603_R_Pocket001__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_LED_0603_R_Pad__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl COMPOUND003__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl J2_54_4P__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl COMPOUND002__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl K2_1808SN1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Extruded__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_3_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_17_2_1_3__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_3__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_4_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_17_2_1_4__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_4__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl SOT_23_5__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl SOIC8__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl QFN_32__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Extruded_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Extruded_3__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Extruded_4__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Extruded_5__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_5__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_30_2_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_5__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_6__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_30_2_1_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_6__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_3__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_4__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_5__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_6__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl SOD123_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_nona_SMD075F__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_1_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_1_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_2_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_5__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_5__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_5__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_6__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_6__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_6__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_7_1__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_17_2_1_5__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_7__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl SOT23_6_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 6017693200__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_1_1_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_1_2_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_2_1_2__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl F0603__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_1_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl P3XX_18_010_04_000000_P301_18_010_04_000000_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 5012_5012_0_00_15_00_00_03_0_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_17_2_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_2_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_17_2_1_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 3_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 4_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 5_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 6_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl SMD_3P_3213_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_3_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_3_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_3_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_4_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_4_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_4_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_LED_0603_R_Pocket002_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_LED_0603_R_Pad004_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_LED_0603_R_Fillet_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_LED_0603_R_Pocket001_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_LED_0603_R_Pad_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl COMPOUND003_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl J2_54_4P_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl COMPOUND002_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl K2_1808SN1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Extruded_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_3_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_17_2_1_3_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_3_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_4_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_17_2_1_4_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_4_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl SOT_23_5_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl SOIC8_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl QFN_32_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Extruded_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Extruded_3_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Extruded_4_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Extruded_5_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_5_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_30_2_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_5_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_6_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_30_2_1_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_6_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_3_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_4_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_5_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_1_61_1_6_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl SOD123_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl User_Library_nona_SMD075F_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_1_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_1_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_2_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_5_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_5_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_5_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_1_6_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_1_2_6_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_13_2_1_6_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mid_Body_7_1_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_17_2_1_5_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Mark_7_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl SOT23_6_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl 6017693200_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_1_1_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_1_2_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl Open_CASCADE_STEP_translator_6_8_8_2_1_2_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+
+newmtl F0603_Mirror__Aluminum_-_Satin
+Kd 0.960784 0.960784 0.964706
+

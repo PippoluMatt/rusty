@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Each side is passed explicitly, the wheels are not assumed to be symmetric. -->
+  <xacro:macro name="wheel_link" params="prefix side mesh">
+    <link name="${prefix}${side}_wheel_link">
+      <inertial>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+        <mass value="0.152865"/>
+        <inertia ixx="1.420334e-04" ixy="4.090460e-30" ixz="-6.138725e-20"
+                 iyy="1.953800e-04" iyz="3.069363e-20" izz="1.420334e-04"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${mesh}" scale="0.01 0.01 0.01"/>
+        </geometry>
+        <material name="Wheel"/>
+      </visual>
+      <collision>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${mesh}" scale="0.01 0.01 0.01"/>
+        </geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="wheel_joint" params="prefix side origin_xyz axis">
+    <joint name="${prefix}${side}_wheel_joint" type="continuous">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}${side}_wheel_link"/>
+      <origin xyz="${origin_xyz}" rpy="0.000000 0.000000 -0.000000"/>
+      <axis xyz="${axis}"/>
+      <limit effort="100.0" velocity="1.00"/>
+    </joint>
+  </xacro:macro>
+
+</robot>

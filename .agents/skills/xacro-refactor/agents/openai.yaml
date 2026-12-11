@@ -1,0 +1,3 @@
+interface:
+  display_name: "xacro refactor"
+  short_description: "Refactor URDF/Xacro and prepare ROS 2 packages for RViz2"

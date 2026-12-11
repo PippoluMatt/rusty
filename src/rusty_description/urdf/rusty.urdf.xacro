@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rusty">
+
+  <!-- Modules -->
+  <xacro:include filename="materials.urdf"/>
+  <xacro:include filename="assemblies/lidar_link.urdf.xacro"/>
+  <xacro:include filename="assemblies/rusty.urdf.xacro"/>
+
+  <!-- Instantiate assemblies -->
+  <xacro:lidar_link prefix=""/>
+  <xacro:rusty prefix=""/>
+
+  <!-- Mount the lidar assembly on base_link -->
+  <xacro:lidar_mount prefix="" parent="base_link"
+                     xyz="0.020000 -0.000000 0.119800"
+                     rpy="-0.000000 -0.000000 0.000000"/>
+
+</robot>
