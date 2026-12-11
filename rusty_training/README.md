@@ -1,0 +1,166 @@
+# rusty_training — PPO balance and waypoint navigation
+
+Reinforcement learning for the `rusty` two-wheeled self-balancing robot, using
+the MuJoCo model in `../src/rusty_mujoco`. Two PPO stages share one policy
+layout so the second can start from the first.
+
+## Setup
+
+```bash
+./install.sh                      # creates <repo>/.venv from requirements.txt
+source ../.venv/bin/activate
+```
+
+`install.sh` unsets `PYTHONPATH` on purpose: a sourced ROS overlay exposes
+system Python packages that conflict with the venv.
+
+## Train
+
+```bash
+# stage 1 — stand up and stay up, one hour of wall clock
+python train/train_ppo.py --stage 1 --minutes 60 --envs 16
+
+# stage 2 — reach a world-frame goal within 10 cm, warm-started from stage 1
+python train/train_ppo.py --stage 2 --minutes 60 --envs 16
+```
+
+Stage 2 finds the newest `runs/stage1_*/best_model.zip` on its own; pass
+`--init path/to/model` to pick one explicitly.
+
+Both stages write to `runs/stage<N>_<timestamp>/`:
+
+| File | Contents |
+| --- | --- |
+| `config.json` | every training argument plus the reward weights used |
+| `best_model.zip` | best policy by the stage score |
+| `stage*_<steps>_steps.zip` | periodic checkpoints, every 2M environment steps |
+| `eval_history.json` | one record per evaluation |
+| `final_eval.json` | final deterministic evaluation |
+| `tb/` | TensorBoard event files |
+
+```bash
+tensorboard --logdir runs
+```
+
+## What the environment does
+
+`envs/rusty_env.py` loads `../src/rusty_mujoco/scenes/flat_ground.xml` unchanged
+and adds three things the shipped model does not have.
+
+**Rotor inertia and damping.** The generated MJCF gives both wheel hinges zero
+`armature` and zero `damping`, because the URDF it comes from has neither. A
+large torque command then spins a hinge to thousands of rad/s inside one control
+step and MuJoCo's solver diverges: measured `|qvel| > 3000 rad/s` and a PPO value
+loss of `1e21` that never recovered. Real gearmotors have rotor inertia, so the
+environment applies `armature = 0.01 kg m²` and `damping = 0.05 Nm s/rad` to the
+loaded model at run time. The generated XML files are not modified.
+
+**Torque scaling.** `ctrlrange` is ±100 Nm, about 150 times the ~0.65 Nm needed at
+30° of pitch. Actions are in `[-1, 1]` and scaled by 25 Nm, which the model
+measurements show is enough for 3.3 m/s of travel.
+
+**Control rate.** Physics runs at 0.002 s with two steps per control step, so the
+policy acts at 250 Hz. A hand-written pitch PD survived a 10° initial tilt at
+every tested rate from 100 Hz up and fell at 62 Hz and below, so 250 Hz leaves
+margin.
+
+### Observation (32 values, identical in both stages)
+
+| Slice | Meaning |
+| --- | --- |
+| 0:4 | IMU orientation quaternion (wxyz) |
+| 4:7 | Gyro, rad/s ÷ 10 |
+| 7:10 | Accelerometer, m/s² ÷ 10 |
+| 10:12 | Right and left wheel angle, wrapped to [-π, π] |
+| 12:14 | Wheel velocities, rad/s ÷ 80 |
+| 14:16 | Applied torque ÷ 25 |
+| 16, 17 | Pitch and roll, rad |
+| 18:21 | Gravity direction in the body frame |
+| 21:24 | Body-frame linear velocity ÷ 4 |
+| 24:26 | Previous action |
+| 26:28 | Goal vector in the body frame ÷ 5 (zeros in stage 1) |
+| 28 | Distance to goal ÷ 5 (zero in stage 1) |
+| 29, 30 | sin and cos of the goal bearing (zero in stage 1) |
+| 31 | Chassis-floor contact flag |
+
+Slices 21:24 and 26:31 are privileged: they come from the free joint, which the
+IMU and wheel sensors cannot observe. On a real robot they would come from
+odometry or a localizer, and the goal vector needs a map. This round is
+simulation-only by design.
+
+### Termination, truncation, metrics
+
+An episode terminates — this is a fall — on chassis-floor contact, on |pitch| >
+30°, on a non-finite state, or when a wheel exceeds 200 rad/s (2.5× the 80 rad/s
+that 4 m/s needs). It truncates, which is not a fall, at 1250 steps (5 s), on
+success, or when the robot leaves a ±20 m box.
+
+The pitch limit is necessary and was added after measurement. Chassis clearance
+stays between 18 and 23 mm from 0° to 80° of pitch and only reaches the floor
+near 90°, so contact alone cannot bound the pose. Without the limit the policy
+learned to drive with 35° of lean: the lean is what accelerates the robot, and
+the 0.05 upright penalty did not pay for it, so success rate climbed while pitch
+RMS went to 35°. Terminating at 30° restores the band the task was specified
+with, and the same policy then reaches 99 % of goals with 17.6° of RMS pitch.
+
+The metrics, defined once in `train/evaluate.py`:
+
+* `pitch_rms_deg` — RMS pitch over every step of every evaluated episode.
+* `pitch_in_band` — fraction of steps with |pitch| ≤ 30°.
+* `falls_per_1000_steps` — episodes that fell ÷ total steps × 1000.
+* `success_rate` — stage 2 episodes that ended within 0.10 m of the goal.
+* `mean_time_to_goal` — over episodes that succeeded.
+
+Evaluation is deterministic (fixed seeds, `randomize=False`) and runs all 20
+episodes in parallel on its own vectorized environment.
+
+### Reward
+
+Stage 1 (`RewardConfig.stage1`) rewards each surviving step and staying upright,
+and penalises pitch rate, body speed, torque and action changes.
+
+Stage 2 (`RewardConfig.stage2`) removes the per-step survival reward and pays per
+metre of progress toward the goal plus a success bonus, with a per-step cost.
+Carrying stage 1's per-step reward into stage 2 inverts the objective: 1250 steps
+of standing still scored 1750 against 840 for reaching a 3 m goal in 500 steps,
+and the policy learned to stand still.
+
+## Results
+
+Deterministic evaluation, fixed seeds, `randomize=False`:
+
+| Stage | Checkpoint | Episodes | Success | Pitch RMS | \|pitch\| ≤ 30° | Falls / 1000 steps | Time to goal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 — balance | `runs/stage1_final/best_model.zip` | 20 | — | 0.71° | 100 % | 0.0 | — |
+| 2 — navigation | `runs/stage2_20261211_183032/stage2_30000000_steps.zip` | 100 | 1.00 | 25.6° | 100 % | 0.00 | 1.19 s |
+
+The delivered stage-2 policy was chosen with `stage_score` over 100-episode
+deterministic evaluations of the 30M, 40M, 50M, `final_model` and `best_model`
+checkpoints. `runs/stage2_20261211_183032/delivered.json` records every number.
+
+Goal bearing sweep at 2 m radius, every 15°: 24/24 goals reached. Distance sweep:
+8/8 at 0.10 m, 7/8 at 0.5 m, 8/8 at 1.0 m, 8/8 at 2.0 m, 8/8 at 3.0 m. Top speed
+reached in the 3 m run: 3.57 m/s against the 4 m/s target. Pitch stays inside
+−27.1° to 0°, i.e. inside the 30° band, in every episode.
+
+## Watch a trained policy
+
+```bash
+python visualize.py                                  # newest best_model under runs/
+python visualize.py --model runs/stage2_*/stage2_12000000_steps.zip
+python visualize.py --headless --steps 400           # no display
+```
+
+`visualize.py` reads the stage from the run's `config.json`, so the observation
+layout matches the checkpoint, and draws the goal marker for stage 2.
+
+## Files
+
+| Path | Purpose |
+| --- | --- |
+| `envs/rusty_env.py` | the Gymnasium environment |
+| `train/train_ppo.py` | CLI entry point, PPO configuration, run directory |
+| `train/callbacks.py` | evaluation cadence, checkpointing, deadline, early stop |
+| `train/evaluate.py` | deterministic evaluation and the stage score |
+| `train/report.py` | Markdown summary from a run directory |
+| `visualize.py` | interactive MuJoCo viewer for a checkpoint |

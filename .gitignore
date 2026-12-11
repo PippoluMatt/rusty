@@ -4,5 +4,5 @@ install/
 log/
 .venv/
 MUJOCO_LOG.TXT
-mujoco_training/runs/
-mujoco_training/*/__pycache__/
+rusty_training/runs/
+**/__pycache__/
