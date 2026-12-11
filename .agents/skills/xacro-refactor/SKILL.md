@@ -1,6 +1,6 @@
 ---
 name: xacro-refactor
-description: Refactor ROS 2 *_description packages for visualization. Modularize URDF and Xacro, create an RViz2 XML launch file, update CMake and package.xml, and remove ros2_control and the legacy display launcher.
+description: Refactor ROS 2 *_description packages for visualization. Organize URDF and Xacro modules in assemblies/ with one file per sensor, create an RViz2 XML launch file, update CMake and package.xml, and remove ros2_control and the legacy display launcher.
 ---
 
 # xacro refactor
@@ -12,9 +12,9 @@ Follow all six steps in order in the selected description package. If a step is 
 ### Find the model and save the original
 
 1. From the workspace root, look in `src/{project_name}_description/urdf/`. If the project is unspecified, inspect `src/*_description/urdf/`. Identify the entry point from launch files, includes, and macro calls. If several robots still match, ask which one to refactor.
-2. Distinguish modules, variants, and complete URDFs. A standalone URDF may list elements in a different order than the Xacro expansion of the same robot. Keep the existing `.urdf.xacro` entry point at its current path. If none exists, save the original description before using it to create `{project_name}.urdf.xacro`.
+2. Identify the standalone URDF and the Xacro entry point separately from included modules. Their expanded element order may differ. Inventory each sensor instance, including conditional ones. Look for sensor tags, plugins, dedicated links, meshes and mounting joints. Rusty's IMU and lidar both count even without explicit `<sensor>` tags.
 3. For Xacro, run `xacro --deps "$entry"` to verify that local includes resolve to the source files under review. If `$(find ...)` cannot find the package or resolves to a stale copy in `install/`, configure the ROS environment to use the source files. Use a temporary ament prefix if needed. Repeat this check after editing.
-4. **Before editing any files**, save the original expansion in a temporary directory with `xacro "$entry" -o "$tmp/before.urdf"`. For plain URDF, copy the file directly. Save a separate baseline for each complete description and each set of arguments to test. Cover the defaults and all affected conditional branches.
+4. **Before editing any files**, save the original default expansion with `xacro "$entry" -o "$tmp/before.urdf"` and copy the standalone URDF to `$tmp/before-flat.urdf`. If only one entry point exists, use its saved URDF for both baselines. Save separate expansions for the other argument sets needed to cover affected conditional branches.
 
 ### Clean up the description
 
@@ -23,11 +23,35 @@ Follow all six steps in order in the selected description package. If a step is 
 - **Never use a colon (`:`) in any XML comment** in the files being refactored, including multiline comments. Rewrite existing comments that contain colons or remove unnecessary comments. Preserve required colons in `xmlns:xacro`, tags, URIs, and expressions. Avoid global replacements.
 - Make indentation and spacing consistent. Never round, recalculate, rename, or correct robot data. Preserve link and joint names, order, and poses, along with parent-child relationships, axes, limits, masses, inertia tensors, geometry, collisions, materials, and sensor parameters.
 
-### Split the description into modules
+### Keep two entry points and move all includes into `assemblies/`
 
-- Keep the `<robot>` root with its name and namespace, public arguments, includes, and robot assembly in the entry point. Reuse existing structure where it is already clear. Extract only cohesive groups. Prefer the `.urdf` extension for new modules such as `materials.urdf`, `inertia.urdf`, or `sensors.urdf`. Avoid empty modules or a separate file for every element.
-- Wrap each included module in `<robot xmlns:xacro="http://www.ros.org/wiki/xacro">`. Use stable relative paths for new includes, such as `<xacro:include filename="materials.urdf"/>`. Preserve property and macro scope, dependencies, and path resolution.
-- Extract repeated structures into parameterized macros, for example in `legs.urdf`. Pass differences between sides explicitly, including signs, inertias, and meshes. Never assume symmetry. Call macros at the original locations. If all links precede all joints, use separate link and joint macros to preserve the sequence. If you extract inertial data, call the macro at the original location inside each link.
+Keep exactly two model files for the selected robot directly in `urdf/`. Use the robot name from the expanded model. Rusty's layout is shown below.
+
+```text
+urdf/
+├── rusty.urdf
+├── rusty.urdf.xacro
+└── assemblies/
+    ├── base.urdf
+    ├── materials.urdf
+    ├── wheels.urdf
+    ├── imu_sensor.urdf
+    └── lidar_sensor.urdf
+```
+
+- `{robot_name}.urdf` is a complete standalone URDF with no Xacro instructions or includes. Preserve its own original order. If missing, generate it from the verified default Xacro expansion.
+- `{robot_name}.urdf.xacro` is the modular entry point. Keep the robot name, namespace, public arguments, includes and assembly calls here. If missing, derive it from the saved standalone URDF.
+- Move every local include into `urdf/assemblies/`, including existing modules for materials, inertia, the chassis and repeated parts. Use descriptive `.urdf` filenames. Move or rename existing files without leaving duplicate copies. Keep external package references intact.
+- Wrap modules in `<robot xmlns:xacro="http://www.ros.org/wiki/xacro">`. Update every caller after a move. From the entry point use `<xacro:include filename="assemblies/wheels.urdf"/>`. From another file in `assemblies/` use `<xacro:include filename="wheels.urdf"/>`. Preserve dependency order, macro scope and resource paths.
+
+### Create one module per sensor instance
+
+- Give every sensor its own `assemblies/{sensor_id}_sensor.urdf`. Use stable instance names such as `front_lidar_sensor.urdf` and `rear_lidar_sensor.urdf` for two lidars. Never combine sensors in a single file or leave a sensor embedded in the chassis module. Shared helper macros may be reused across instance files.
+- Put each sensor's existing links, mounting joints, frames, geometry, inertial data and dedicated plugin or sensor elements in its file. Keep shared parent links in their own module. Do not invent missing sensor data or duplicate shared elements.
+- Define separate macros in the same file when a sensor's link, joint or plugin originally appeared at different positions. Call them at those positions so the expanded sequence stays identical. Preserve prefixes, conditions and arguments.
+- Apply the same ordering rule to repeated structures such as wheels or legs. Parameterize their differences explicitly, including signs, inertias and meshes. Never assume symmetry. If you extract inertial data, call its macro at the original location inside each link.
+
+Before step 2, check both entry points and match the sensor inventory to distinct files. Trace direct and nested includes with `xacro --deps` for the relevant variants. Ensure each sensor module is used, all local includes resolve inside `assemblies/`, and no stale paths or duplicate definitions remain.
 
 ## 2. Create the RViz2 XML launch file
 
@@ -97,16 +121,20 @@ After confirming the replacement `launch/display_{robot_name}.launch.xml` exists
 
 ## Validate the completed workflow
 
-Expand the model again with the same arguments and environment. Run [scripts/verify_urdf.py](scripts/verify_urdf.py) from the workspace root for each pair of files. Pass the entry point and all robot source files, including new and inactive modules. You can pass the entire `urdf/` directory if it contains only that robot. Include the launch and manifest explicitly to check their XML comments.
+Expand the model again with the same arguments and environment. Run [scripts/verify_urdf.py](scripts/verify_urdf.py) from the workspace root against each entry point's own baseline. Repeat the Xacro comparison for each tested variant. Pass the entire `urdf/` directory for a single robot, or list only the selected robot's sources, including inactive modules. Include the launch and manifest explicitly to check their XML comments.
 
 ```bash
+entry="$urdf_dir/$robot_name.urdf.xacro"
+flat="$urdf_dir/$robot_name.urdf"
 xacro "$entry" -o "$tmp/after.urdf"
 launch_file="$(dirname "$urdf_dir")/launch/display_${robot_name}.launch.xml"
 python3 .agents/skills/xacro-refactor/scripts/verify_urdf.py "$tmp/before.urdf" "$tmp/after.urdf" "$urdf_dir" "$launch_file" "$(dirname "$urdf_dir")/package.xml"
+python3 .agents/skills/xacro-refactor/scripts/verify_urdf.py "$tmp/before-flat.urdf" "$flat" "$urdf_dir/assemblies"
 check_urdf "$tmp/after.urdf"
+check_urdf "$flat"
 ```
 
-The comparison ignores comments, indentation, and attribute order. It removes control blocks and recognized standard control plugins from the baseline only. If the project maintains a standalone URDF, compare the cleaned file with its own original copy. Run `check_urdf` when available. Review the source diff for includes, macros, custom plugins, and untested conditions. If the verifier does not recognize a custom control plugin, confirm its purpose and compare against a copy of the baseline with only that plugin removed. Keep the original and report the exception.
+The comparison ignores comments, indentation, and attribute order. It removes control blocks and recognized standard control plugins from the baseline only. Run `check_urdf` when available. Review the source diff for includes, macros, custom plugins, and untested conditions. If the verifier does not recognize a custom control plugin, confirm its purpose and compare against a copy of the baseline with only that plugin removed. Keep the original and report the exception.
 
 Check the manifest against the launch nodes and verify the targeted files and dependencies are gone. Use a fresh build and install directory to avoid stale files. When ROS 2 is available, run the following from the workspace root in a shell with the ROS environment loaded.
 
@@ -116,6 +144,6 @@ source "$tmp/install/setup.bash"
 ros2 launch "$package_name" "display_${robot_name}.launch.xml" --show-args
 ```
 
-Check the installed package share for the five directories, the XML launcher, and any referenced RViz configuration. Confirm the installed Xacro expands to the verified model. The launch check tests discovery and parsing without opening the GUI.
+Check the installed package share for the five directories, both entry points, the complete `urdf/assemblies/` tree, the XML launcher, and any referenced RViz configuration. Confirm the installed Xacro expands to the verified model. The launch check tests discovery and parsing without opening the GUI.
 
-Resolve unexpected differences before delivery. If no reliable baseline is available, work on a temporary copy and explain what prevents verification before replacing the source files. Report the entry point, modules, launch command, package changes, deleted files, checks performed, and any unverified variants.
+Resolve unexpected differences before delivery. If no reliable baseline is available, work on a temporary copy and explain what prevents verification before replacing the source files. Report both entry points, the file for each sensor, other modules, launch command, package changes, deleted files, checks performed, and any unverified variants.

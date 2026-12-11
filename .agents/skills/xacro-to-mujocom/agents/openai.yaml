@@ -1,0 +1,3 @@
+interface:
+  display_name: "Xacro to MuJoCo"
+  short_description: "Port URDF and Xacro robots to validated MuJoCo models"
