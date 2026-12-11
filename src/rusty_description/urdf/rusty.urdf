@@ -100,7 +100,7 @@
     </collision>
   </link>
 
-  <link name="00_LD19_TOF_WAIFA">
+  <link name="lidar_link">
     <inertial>
       <origin xyz="0.000076 -0.000038 -0.001989" rpy="0 0 0"/>
       <mass value="0.110322"/>
@@ -146,7 +146,7 @@
 
   <joint name="base_lidar_joint" type="fixed">
     <parent link="base_link"/>
-    <child link="00_LD19_TOF_WAIFA"/>
+    <child link="lidar_link"/>
     <origin xyz="0.020000 -0.000000 0.119800" rpy="-0.000000 -0.000000 0.000000"/>
   </joint>
 

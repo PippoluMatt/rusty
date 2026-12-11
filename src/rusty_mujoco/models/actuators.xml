@@ -1,0 +1,15 @@
+<mujoco>
+  <!-- One torque motor per joint. ctrl is the commanded joint torque (Nm);
+       ctrlrange and forcerange both clamp it to the URDF effort limit. -->
+  <actuator>
+    <motor name="right_wheel_joint" joint="right_wheel_joint" ctrlrange="-100 100" forcelimited="true" forcerange="-100 100"/>
+    <motor name="left_wheel_joint" joint="left_wheel_joint" ctrlrange="-100 100" forcelimited="true" forcerange="-100 100"/>
+  </actuator>
+
+  <!-- MuJoCo actuators have no velocity limit, so the URDF value ships as
+       metadata: clamp the command yourself when |qd| reaches this value. -->
+  <custom>
+    <numeric name="right_wheel_joint_velocity_limit" data="1"/>
+    <numeric name="left_wheel_joint_velocity_limit" data="1"/>
+  </custom>
+</mujoco>

@@ -11,6 +11,24 @@ find_package(ament_cmake REQUIRED)
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 
+install(DIRECTORY models scenes
+  DESTINATION share/${PROJECT_NAME}
+)
+
+# In a source tree the model points at the neighbouring description package. An
+# install prefix has a different layout, so the installed copy carries its own
+# meshes and a rewritten relative meshdir. This runs at install time so a
+# regenerated model is picked up without a reconfigure.
+install(DIRECTORY ../rusty_description/meshes
+  DESTINATION share/${PROJECT_NAME}
+)
+install(CODE [=[
+  set(model "${CMAKE_INSTALL_PREFIX}/share/rusty_mujoco/models/rusty.xml")
+  file(READ "${model}" text)
+  string(REPLACE "meshdir=\"../../rusty_description/meshes\"" "meshdir=\"../meshes\"" text "${text}")
+  file(WRITE "${model}" "${text}")
+]=])
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights

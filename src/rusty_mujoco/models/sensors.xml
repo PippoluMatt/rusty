@@ -1,0 +1,15 @@
+<mujoco>
+  <sensor>
+    <!-- IMU on imu_link: orientation (wxyz), angular velocity, and
+         proper acceleration (includes gravity reaction) in the site frame. -->
+    <framequat name="imu_link_orientation" objtype="site" objname="imu_link_imu"/>
+    <gyro name="imu_link_angular_velocity" site="imu_link_imu"/>
+    <accelerometer name="imu_link_linear_acceleration" site="imu_link_imu"/>
+    <jointpos name="right_wheel_joint_position" joint="right_wheel_joint"/>
+    <jointvel name="right_wheel_joint_velocity" joint="right_wheel_joint"/>
+    <actuatorfrc name="right_wheel_joint_torque" actuator="right_wheel_joint"/>
+    <jointpos name="left_wheel_joint_position" joint="left_wheel_joint"/>
+    <jointvel name="left_wheel_joint_velocity" joint="left_wheel_joint"/>
+    <actuatorfrc name="left_wheel_joint_torque" actuator="left_wheel_joint"/>
+  </sensor>
+</mujoco>
