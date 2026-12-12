@@ -1,8 +1,55 @@
 # rusty_training — PPO balance and waypoint navigation
 
+## Overview
+
 Reinforcement learning for the `rusty` two-wheeled self-balancing robot, using
 the MuJoCo model in `../src/rusty_mujoco`. Two PPO stages share one policy
 layout so the second can start from the first.
+
+## Interface
+
+- `./install.sh` provisions the training environment. Set `VENV_DIR`,
+  `REQUIREMENTS`, or `PYTHON_BIN` to override the defaults.
+  [install.sh:VENV_DIR] [install.sh:REQUIREMENTS] [install.sh:PYTHON_BIN]
+- `visualize.py` plays back a PPO checkpoint. Use `--model` to select the
+  checkpoint, `--stage` to override the inferred mode, and `--goal X Y` to
+  set a world-frame waypoint in navigation mode. Set `--headless --steps N`
+  for bounded playback without a display.
+  [visualize.py:--model] [visualize.py:--stage] [visualize.py:--goal]
+  [visualize.py:--headless] [visualize.py:--steps]
+- [Environment](./envs/README.md) defines the model inputs, wheel actions,
+  rewards, and episode boundaries. [envs/rusty_env.py:RustyEnv]
+- [Training and evaluation](./train/README.md) runs PPO, selects
+  checkpoints, evaluates policies, and renders run reports.
+  [train/train_ppo.py:main] [train/evaluate.py:evaluate] [train/report.py:main]
+
+## Invariants
+
+- The installer requires Python 3.10 or later and an existing requirements
+  file. It reuses a target virtual environment with an executable `pip`.
+  [install.sh:PYTHON_BIN] [install.sh:REQUIREMENTS] [install.sh:PIP]
+- Playback loads a CPU PPO policy and requires a 32-element observation
+  shape. Without `--model`, it chooses the most recently modified
+  `best_model.zip` found recursively under `runs/`. Stage comes from
+  `--stage`, then the adjacent `config.json`, then the checkpoint directory
+  name. [visualize.py:load_policy] [visualize.py:default_checkpoint]
+  [visualize.py:infer_stage] [visualize.py:main]
+- Stage 1 uses balance mode and stage 2 uses navigation mode. Training and
+  playback share the same environment for observations and torque scaling.
+  [train/train_ppo.py:build_model] [visualize.py:main]
+  [envs/rusty_env.py:RustyEnv.__init__] [envs/rusty_env.py:RustyEnv.step]
+
+## Side Effects
+
+- The installer clears `PYTHONPATH` in its process, creates the virtual
+  environment when needed, installs dependencies with `pip`, and checks the
+  installed packages. [install.sh:PYTHONPATH] [install.sh:VENV_DIR] [install.sh:PIP]
+- Playback reads a checkpoint, advances the simulation, and prints completed
+  episode summaries. Interactive mode opens a MuJoCo window and updates its
+  camera, overlay, and navigation goal markers.
+  [visualize.py:load_policy] [visualize.py:run_episodes] [visualize.py:main]
+- Training writes models, evaluation records, and TensorBoard logs to the
+  run directory. [train/train_ppo.py:main] [train/callbacks.py:EvalAndTrack._on_step]
 
 ## Setup
 
@@ -24,10 +71,10 @@ python train/train_ppo.py --stage 1 --minutes 60 --envs 16
 python train/train_ppo.py --stage 2 --minutes 60 --envs 16
 ```
 
-Stage 2 finds the newest `runs/stage1_*/best_model.zip` on its own; pass
+Stage 2 finds the newest `runs/stage1_*/best_model.zip` on its own. Pass
 `--init path/to/model` to pick one explicitly.
 
-Both stages write to `runs/stage<N>_<timestamp>/`:
+Both stages write to `runs/stage<N>_<timestamp>/` by default.
 
 | File | Contents |
 | --- | --- |
@@ -35,6 +82,7 @@ Both stages write to `runs/stage<N>_<timestamp>/`:
 | `best_model.zip` | best policy by the stage score |
 | `stage*_<steps>_steps.zip` | periodic checkpoints, every 2M environment steps |
 | `eval_history.json` | one record per evaluation |
+| `final_model.zip` | policy saved when learning ends |
 | `final_eval.json` | final deterministic evaluation |
 | `tb/` | TensorBoard event files |
 
@@ -73,27 +121,27 @@ margin.
 | 7:10 | Accelerometer, m/s² ÷ 10 |
 | 10:12 | Right and left wheel angle, wrapped to [-π, π] |
 | 12:14 | Wheel velocities, rad/s ÷ 80 |
-| 14:16 | Applied torque ÷ 25 |
+| 14:16 | Commanded wheel torque ÷ 25 |
 | 16, 17 | Pitch and roll, rad |
 | 18:21 | Gravity direction in the body frame |
-| 21:24 | Body-frame linear velocity ÷ 4 |
+| 21:24 | Body-frame linear velocity ÷ 4, clipped to [-3, 3] |
 | 24:26 | Previous action |
-| 26:28 | Goal vector in the body frame ÷ 5 (zeros in stage 1) |
-| 28 | Distance to goal ÷ 5 (zero in stage 1) |
-| 29, 30 | sin and cos of the goal bearing (zero in stage 1) |
+| 26:28 | Goal vector in the body frame ÷ 5, clipped to [-1, 1] (zeros in stage 1) |
+| 28 | Distance to goal ÷ 5, capped at 1 (zero in stage 1) |
+| 29, 30 | sin and cos of the goal bearing (0 and 1 in stage 1) |
 | 31 | Chassis-floor contact flag |
 
-Slices 21:24 and 26:31 are privileged: they come from the free joint, which the
-IMU and wheel sensors cannot observe. On a real robot they would come from
-odometry or a localizer, and the goal vector needs a map. This round is
-simulation-only by design.
+The body-frame velocity and goal observations use privileged free-joint state.
+A hardware implementation would need a velocity and position estimate from
+odometry or a localizer, plus a goal expressed in the same frame.
 
 ### Termination, truncation, metrics
 
-An episode terminates — this is a fall — on chassis-floor contact, on |pitch| >
-30°, on a non-finite state, or when a wheel exceeds 200 rad/s (2.5× the 80 rad/s
-that 4 m/s needs). It truncates, which is not a fall, at 1250 steps (5 s), on
-success, or when the robot leaves a ±20 m box.
+An episode terminates on chassis-floor contact, on |pitch| > 30°, on a
+non-finite position or velocity, or when a wheel exceeds 200 rad/s (2.5× the
+80 rad/s that 4 m/s needs). Evaluation counts all of these conditions as falls.
+The truncation flag is set at 1,250 steps (5 s), on success, or when the robot
+leaves a ±20 m box. Both flags can occur on the same step.
 
 The pitch limit is necessary and was added after measurement. Chassis clearance
 stays between 18 and 23 mm from 0° to 80° of pitch and only reaches the floor
@@ -111,8 +159,9 @@ The metrics, defined once in `train/evaluate.py`:
 * `success_rate` — stage 2 episodes that ended within 0.10 m of the goal.
 * `mean_time_to_goal` — over episodes that succeeded.
 
-Evaluation is deterministic (fixed seeds, `randomize=False`) and runs all 20
-episodes in parallel on its own vectorized environment.
+Evaluation uses deterministic actions, seeded workers, and disabled body-pose
+randomization. It runs 20 episodes in parallel by default. Change the count
+with `--eval-episodes`.
 
 ### Reward
 
@@ -127,7 +176,7 @@ and the policy learned to stand still.
 
 ## Results
 
-Deterministic evaluation, fixed seeds, `randomize=False`:
+Recorded deterministic evaluations used fixed seeds and `randomize=False`.
 
 | Stage | Checkpoint | Episodes | Success | Pitch RMS | \|pitch\| ≤ 30° | Falls / 1000 steps | Time to goal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -151,8 +200,8 @@ python visualize.py --model runs/stage2_*/stage2_12000000_steps.zip
 python visualize.py --headless --steps 400           # no display
 ```
 
-`visualize.py` reads the stage from the run's `config.json`, so the observation
-layout matches the checkpoint, and draws the goal marker for stage 2.
+`visualize.py` uses the resolved stage to choose balance or navigation mode.
+In interactive playback it draws the navigation goal marker for stage 2.
 
 ## Files
 
@@ -164,3 +213,13 @@ layout matches the checkpoint, and draws the goal marker for stage 2.
 | `train/evaluate.py` | deterministic evaluation and the stage score |
 | `train/report.py` | Markdown summary from a run directory |
 | `visualize.py` | interactive MuJoCo viewer for a checkpoint |
+
+## Verification
+
+From the repository root, check installer syntax and the viewer CLI. The
+[environment contract](./envs/README.md) has a display-free simulator check.
+
+```bash
+bash -n rusty_training/install.sh
+env -u PYTHONPATH .venv/bin/python -B rusty_training/visualize.py --help
+```
