@@ -89,21 +89,25 @@ class StageEarlyStopCallback(BaseCallback):
     plateau.
     """
 
-    def __init__(self, patience: int, min_seconds: float):
+    def __init__(self, tracker: EvalAndTrack, patience: int, min_seconds: float):
         super().__init__()
+        self.tracker = tracker
         self.patience = patience
         self.min_seconds = min_seconds
         self.started = time.time()
         self._best = -np.inf
         self._since = 0
+        self._seen = 0
 
     def _on_step(self) -> bool:
         if time.time() - self.started < self.min_seconds:
             return True
-        tracker = _find_tracker(self.model)
-        if tracker is None or not tracker.history:
+        # This callback runs on every training step; the tracker appends once per
+        # evaluation, so only a new entry may advance the counter.
+        if len(self.tracker.history) <= self._seen:
             return True
-        score = stage_score(tracker.stage, tracker.history[-1])
+        self._seen = len(self.tracker.history)
+        score = stage_score(self.tracker.stage, self.tracker.history[-1])
         # Evaluation is deterministic, but the stochastic policy is not: pitch RMS
         # alone moves the stage-1 score by a few hundredths. A threshold below
         # that noise would read every lucky evaluation as progress.
@@ -135,13 +139,3 @@ class EpisodeMetricsCallback(BaseCallback):
         if self._returns:
             self.logger.record("rollout/ep_return_mean_100", float(np.mean(self._returns)))
         return True
-
-
-def _find_tracker(model) -> EvalAndTrack | None:
-    """Locate the evaluation callback inside SB3's CallbackList."""
-    chain = getattr(model, "callback", None)
-    callbacks = getattr(chain, "callbacks", None) or []
-    for cb in callbacks:
-        if isinstance(cb, EvalAndTrack):
-            return cb
-    return None

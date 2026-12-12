@@ -80,7 +80,7 @@ Both stages write to `runs/stage<N>_<timestamp>/` by default.
 | --- | --- |
 | `config.json` | every training argument plus the reward weights used |
 | `best_model.zip` | best policy by the stage score |
-| `stage*_<steps>_steps.zip` | periodic checkpoints, every 2M environment steps |
+| `stage*_<steps>_steps.zip` | periodic checkpoints, roughly every 2M environment steps (`max(1, 2_000_000 // envs)` vector steps; exact only when `--envs` divides 2,000,000) |
 | `eval_history.json` | one record per evaluation |
 | `final_model.zip` | policy saved when learning ends |
 | `final_eval.json` | final deterministic evaluation |
@@ -174,6 +174,9 @@ Carrying stage 1's per-step reward into stage 2 inverts the objective: 1250 step
 of standing still scored 1750 against 840 for reaching a 3 m goal in 500 steps,
 and the policy learned to stand still.
 
+Both stages also charge `overspeed * (speed - 4 m/s)` above the 4 m/s target;
+the full term list is in the [environment contract](./envs/README.md#reward).
+
 ## Results
 
 Recorded deterministic evaluations used fixed seeds and `randomize=False`.
@@ -196,12 +199,23 @@ reached in the 3 m run: 3.57 m/s against the 4 m/s target. Pitch stays inside
 
 ```bash
 python visualize.py                                  # newest best_model under runs/
-python visualize.py --model runs/stage2_*/stage2_12000000_steps.zip
+python visualize.py --model runs/stage2_20261211_183032/stage2_12000000_steps.zip
 python visualize.py --headless --steps 400           # no display
 ```
 
 `visualize.py` uses the resolved stage to choose balance or navigation mode.
 In interactive playback it draws the navigation goal marker for stage 2.
+
+Flags: `--seed N` sets the reset seed (default 0), `--no-randomize` starts
+every episode from the neutral pose, `--stochastic` samples actions instead
+of using the policy mean, `--speed X` sets the initial playback multiplier
+(snapped to 0.1, 0.25, 0.5, 1, 2 or 4), and `--free-camera` starts without
+the tracking camera. `--no-randomize` still samples both wheel angles from
+the seeded generator, so consecutive episodes are not identical.
+
+In the viewer window: SPACE pauses, R resets, D toggles
+deterministic/stochastic, `+` and `-` change speed, C toggles camera
+tracking; left-drag orbits and right-drag pans.
 
 ## Files
 

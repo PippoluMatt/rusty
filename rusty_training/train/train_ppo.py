@@ -33,6 +33,7 @@ torch.set_num_threads(1)
 from stable_baselines3 import PPO  # noqa: E402
 from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback  # noqa: E402
 from stable_baselines3.common.logger import configure  # noqa: E402
+from stable_baselines3.common.monitor import Monitor  # noqa: E402
 from stable_baselines3.common.vec_env import SubprocVecEnv  # noqa: E402
 
 TRAINING_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,7 +52,12 @@ RUNS_DIR = os.path.join(TRAINING_DIR, "runs")
 
 
 def make_vec_env(mode: Mode, n_envs: int, seed: int) -> SubprocVecEnv:
-    return SubprocVecEnv([make_env(mode, seed + i) for i in range(n_envs)])
+    # Monitor supplies info["episode"]["r"], which EpisodeMetricsCallback logs;
+    # RustyEnv itself reports only info["stats"].
+    return SubprocVecEnv([
+        (lambda factory=make_env(mode, seed + i): Monitor(factory()))
+        for i in range(n_envs)
+    ])
 
 
 def build_model(stage: int, n_envs: int, seed: int, init: str | None) -> tuple[PPO, SubprocVecEnv]:
@@ -118,13 +124,14 @@ def main() -> int:
     model, vec = build_model(args.stage, args.envs, args.seed, args.init)
     model.set_logger(configure(os.path.join(run_dir, "tb"), ["stdout", "tensorboard"]))
 
+    evals = EvalAndTrack(args.stage, run_dir, args.eval_every, args.eval_episodes)
     callbacks = CallbackList([
         EpisodeMetricsCallback(),
-        EvalAndTrack(args.stage, run_dir, args.eval_every, args.eval_episodes),
+        evals,
         CheckpointCallback(save_freq=max(1, 2_000_000 // args.envs), save_path=run_dir,
                            name_prefix=f"stage{args.stage}", save_replay_buffer=False,
                            save_vecnormalize=False),
-        StageEarlyStopCallback(args.patience, args.min_minutes * 60.0),
+        StageEarlyStopCallback(evals, args.patience, args.min_minutes * 60.0),
         DeadlineCallback(args.minutes * 60.0),
     ])
 

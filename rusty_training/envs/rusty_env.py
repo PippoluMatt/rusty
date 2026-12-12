@@ -32,7 +32,12 @@ SCENE_PATH = os.path.join(REPO_ROOT, "src", "rusty_mujoco", "scenes", "flat_grou
 CONTROL_DECIMATION = 2
 
 EPISODE_SECONDS = 5.0
-EPISODE_STEPS = int(round(EPISODE_SECONDS / (0.002 * CONTROL_DECIMATION)))
+
+
+def episode_steps(timestep: float, decimation: int = CONTROL_DECIMATION) -> int:
+    """Control steps that make up one episode at ``timestep``."""
+    return max(1, int(round(EPISODE_SECONDS / (timestep * decimation))))
+
 
 TORQUE_SCALE = 25.0  # Nm. Measured need: 0.65 Nm at 30 deg pitch, 30 Nm for 3.3 m/s.
 
@@ -172,6 +177,7 @@ class RustyEnv(gym.Env):
         self.data = mujoco.MjData(self.model)
         self.decimation = CONTROL_DECIMATION
         self.dt = self.model.opt.timestep * self.decimation
+        self.episode_steps = episode_steps(self.model.opt.timestep, self.decimation)
 
         self._base_geom = self.model.geom("base_link_geom").id
         self._floor_geom = self.model.geom("floor").id
@@ -390,7 +396,7 @@ class RustyEnv(gym.Env):
 
         terminated = bool(fell or runaway)
         truncated = bool(
-            self._steps >= EPISODE_STEPS
+            self._steps >= self.episode_steps
             or success
             or abs(self.data.qpos[0]) > WORLD_LIMIT
             or abs(self.data.qpos[1]) > WORLD_LIMIT

@@ -24,7 +24,7 @@ import numpy as np
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import SubprocVecEnv
 
-from envs.rusty_env import EPISODE_STEPS, Mode, make_env
+from envs.rusty_env import Mode, make_env
 
 
 class Evaluator:
@@ -39,6 +39,8 @@ class Evaluator:
             [make_env(mode, seed + i, randomize=False) for i in range(episodes)],
             start_method="fork",
         )
+        # The horizon is derived from the loaded timestep, so ask the workers.
+        self.max_steps = int(self.vec.get_attr("episode_steps")[0])
         self._last_result: dict | None = None
 
     def run(self, model: PPO) -> dict:
@@ -53,8 +55,8 @@ class Evaluator:
         times = np.full(self.episodes, np.nan)
         finished = np.zeros(self.episodes, dtype=bool)
 
-        # Every episode is at most EPISODE_STEPS long, so the loop is bounded.
-        for _ in range(EPISODE_STEPS):
+        # Every episode is at most ``max_steps`` long, so the loop is bounded.
+        for _ in range(self.max_steps):
             actions, _ = model.predict(obs, deterministic=True)
             obs, rewards, dones, infos = self.vec.step(actions)
             returns += rewards

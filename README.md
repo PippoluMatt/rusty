@@ -14,8 +14,11 @@ training environment.
   MuJoCo. [rusty_training/train/train_ppo.py:build_model]
   [rusty_training/visualize.py:main]
 - Under `src/`, the Gazebo launch file takes its Xacro and RViz configuration
-  from `rusty_description`. The MuJoCo scene includes its own robot model,
-  which refers to meshes from the same description package.
+  from `rusty_description`. The MuJoCo scene includes its own robot model, whose
+  source-tree copy points at `../../rusty_description/meshes`. At install time
+  `rusty_mujoco` copies those meshes into `share/rusty_mujoco/meshes` and
+  rewrites the installed model's `meshdir` to `../meshes`, so an installed
+  model needs no `rusty_description` at run time.
   [src/rusty_bringup/launch/rusty_gazebo.launch.xml:urdf_path]
   [src/rusty_bringup/launch/rusty_gazebo.launch.xml:rviz_config_path]
   [src/rusty_mujoco/scenes/flat_ground.xml:include]

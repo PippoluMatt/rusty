@@ -64,7 +64,9 @@ def main(argv: list[str]) -> int:
             for key, value in delivered["eval_100_episodes"].items():
                 print(f"| `{key}` | {value} |")
         if final:
-            print("\nFinal deterministic evaluation (20 episodes, fixed seeds):\n")
+            episodes = final.get("episodes", "?")
+            noun = "episode" if episodes == 1 else "episodes"
+            print(f"\nFinal deterministic evaluation ({episodes} {noun}, fixed seeds):\n")
             print("| Metric | Value |")
             print("| --- | --- |")
             for key in ("eval_length", "success_rate", "mean_time_to_goal",
