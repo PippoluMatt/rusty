@@ -8,6 +8,7 @@
 
 - `RustyEnv` accepts a `Mode` (`BALANCE = 1` or `NAVIGATE = 2`), an optional world-frame `(x, y)` goal, pose randomization, a reward configuration, a render mode, and a seed. [rusty_env.py:Mode] [rusty_env.py:RustyEnv.__init__]
 - `reset()` returns an observation and `info["goal"]`. `step(action)` returns an observation, reward, termination and truncation flags, and an `info` dict with keys `pitch`, `roll`, `speed`, `distance`, `fell` (fall or runaway), `runaway`, `success`, and `stats` (the `EpisodeStats` record). [rusty_env.py:RustyEnv.reset] [rusty_env.py:RustyEnv.step] [rusty_env.py:EpisodeStats]
+- `set_goal((x, y), restart_horizon=True)` moves the goal of the running episode without resetting the robot, so playback tools can chain waypoints; it raises in balance mode and restarts the step counter unless told not to. [rusty_env.py:RustyEnv.set_goal]
 - `RewardConfig.stage1()` and `stage2()` provide reward presets. `as_dict()` exports their weights for run metadata. `make_env(mode, seed, **kwargs)` returns a zero-argument factory for vectorized training. [rusty_env.py:RewardConfig.stage1] [rusty_env.py:RewardConfig.stage2] [rusty_env.py:RewardConfig.as_dict] [rusty_env.py:make_env]
 - `render()` synchronizes the human-mode viewer. `close()` releases it. [rusty_env.py:RustyEnv.render] [rusty_env.py:RustyEnv.close]
 

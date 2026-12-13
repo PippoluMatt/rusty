@@ -1,5 +1,7 @@
 # Rusty Blueprint
 
+[Versione italiana — presentazione del progetto](README.it.md)
+
 ## System Overview
 
 Rusty is a two-wheeled self-balancing robot. The ROS 2 workspace under `src/`

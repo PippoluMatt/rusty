@@ -351,6 +351,21 @@ class RustyEnv(gym.Env):
         self._reset_pose(rng)
         return self._build_obs().copy(), {"goal": self._goal.copy()}
 
+    def set_goal(self, goal: tuple[float, float], *, restart_horizon: bool = True) -> None:
+        """Move the navigation goal of the running episode, in world frame.
+
+        Used by playback tools to chain waypoints: the robot state is left
+        untouched, and ``restart_horizon`` restarts the step counter so the
+        next leg gets a fresh ``episode_steps`` window instead of truncating
+        when the old one expires. Balance mode has no goal to set.
+        """
+        if self.mode is not Mode.NAVIGATE:
+            raise RuntimeError("only navigation mode has a goal")
+        self._goal[:] = np.asarray(goal, dtype=np.float64)
+        self._prev_dist = float(np.linalg.norm(self._goal_vector()))
+        if restart_horizon:
+            self._steps = 0
+
     def step(self, action: np.ndarray):
         a = np.clip(np.asarray(action, dtype=np.float64), -1.0, 1.0)
         self.data.ctrl[:] = a * TORQUE_SCALE

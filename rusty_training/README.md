@@ -217,6 +217,28 @@ In the viewer window: SPACE pauses, R resets, D toggles
 deterministic/stochastic, `+` and `-` change speed, C toggles camera
 tracking; left-drag orbits and right-drag pans.
 
+## Record a demo
+
+`record_demo.py` renders a headless video of the delivered policy driving through
+a checkpoint sequence; the output backs the clip in the [top-level
+README](../README.md).
+
+```bash
+python record_demo.py                        # docs/media/rusty_checkpoints.mp4 + .gif
+python record_demo.py --checkpoints "1,0; 2,1" --out /tmp/demo.mp4 --no-gif
+```
+
+The default checkpoint is the one named by a run's `delivered.json`, else the
+newest `best_model.zip`; the default route is the four points in
+`DEFAULT_CHECKPOINTS`, reached in 4.6 s at 0.5× slow motion. `RustyEnv` samples
+one goal per reset, so on each success the script re-points the goal at the next
+checkpoint and restarts the episode step counter, which would otherwise end the
+episode at the 5 s horizon. Rendering is offscreen (`mujoco.Renderer`); frames
+are piped to ffmpeg, which must be on `PATH` or installed as `imageio-ffmpeg`
+(not part of `requirements.txt`). A fall before the last checkpoint exits with
+status 1 and names the seed to retry, since a policy can fall on an untested
+route.
+
 ## Files
 
 | Path | Purpose |
@@ -227,6 +249,7 @@ tracking; left-drag orbits and right-drag pans.
 | `train/evaluate.py` | deterministic evaluation and the stage score |
 | `train/report.py` | Markdown summary from a run directory |
 | `visualize.py` | interactive MuJoCo viewer for a checkpoint |
+| `record_demo.py` | offscreen checkpoint demo rendered to MP4 and GIF |
 
 ## Verification
 
