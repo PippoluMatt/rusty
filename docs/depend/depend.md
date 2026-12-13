@@ -1,3 +1,5 @@
 # Ros2 Required packages
-ros-version-ros-gz
-ros-version-joint-state-publisher-gui
+
+- ros-lyrical-ros-gz
+- ros-lyrical-joint-state-publisher-gui
+- ros-lyrical-gz-ros2-control
