@@ -98,7 +98,7 @@ angoli, 8/8 a 0.1 m, 7/8 a 0.5 m, 8/8 a 1, 2 e 3 m. Velocità massima osservata
 | `src/rusty_description/` | URDF/Xacro, mesh, RViz: 5 link, 4 giunti (2 mobili), 2.32 kg |
 | `src/rusty_mujoco/` | Modello MJCF, attuatori, sensori, scena di piano |
 | `src/rusty_bringup/` | Launch Gazebo + `robot_state_publisher` + RViz2 |
-| `src/rusty_controllers/` | Controller LQR di equilibrio per `ros2_control` (in sviluppo) |
+| `src/rusty_controllers/` | Controller LQR di equilibrio concatenabile per `ros2_control` |
 | `rusty_training/` | Ambiente Gymnasium, training PPO, valutazione, playback e registrazione video |
 | `docs/` | Design del controller LQR, dipendenze, media del progetto |
 
@@ -109,7 +109,7 @@ angoli, 8/8 a 0.1 m, 7/8 a 0.5 m, 8/8 a 1, 2 e 3 m. Velocità massima osservata
 rusty_training/install.sh
 
 # 2. build ROS 2 e simulazione Gazebo
-colcon build --base-paths src
+colcon build --base-paths src --cmake-args -DBUILD_TESTING=ON
 source install/setup.bash
 ros2 launch rusty_bringup rusty_gazebo.launch.xml
 ```
@@ -129,6 +129,10 @@ I pesi delle reti non sono versionati (`rusty_training/runs/` è escluso da git)
 si ottengono con il comando di training qui sopra, oppure si rigenera il video
 con i checkpoint già addestrati in locale.
 
+Il launch apre Gazebo e RViz2 e prepara Rusty alla guida con il rapporto di accettazione
+installato. Avvia la teleoperazione in un secondo terminale quando il launch indica che la
+sessione è pronta. [Procedura di simulazione e verifica](src/rusty_bringup/README.md)
+
 ## Documentazione tecnica
 
 Il progetto documenta interfacce, invarianti e verifiche di ogni componente:
@@ -145,9 +149,9 @@ Sono in inglese: è la lingua del codice e dei commenti nel repository.
 
 ## Stato del progetto
 
-- Simulazione MuJoCo e Gazebo complete; nessun deploy su hardware.
-- Controller LQR di equilibrio per `ros2_control`: progetto approvato,
-  implementazione C++ in corso ([design](docs/designs/rusty_lqr_controller.md)).
+- I modelli e i launch per MuJoCo e Gazebo sono disponibili. Le prove LQR sono documentate nel bringup.
+- Il profilo di guida LQR richiede i risultati della calibrazione e delle prove di
+  accettazione. Usa `phase:=feedback` per la raccolta dati con le coppie inibite.
 - Navigazione Nav2: prevista, non ancora integrata.
 
 ## Verifica

@@ -1,0 +1,7 @@
+<library path="rusty_lqr_controller">
+  <class name="rusty_controllers/RustyLQRController"
+         type="rusty_controllers::RustyLQRController"
+         base_class_type="controller_interface::ChainableControllerInterface">
+    <description>Chainable LQR balance and motion controller for Rusty.</description>
+  </class>
+</library>

@@ -1,23 +1,51 @@
 <launch>
+  <arg name="rviz" default="true" description="Open the RViz2 balance view"/>
+  <arg name="gui" default="true" description="Open the Gazebo client"/>
+  <arg name="ros_domain_id" default="47"/>
+  <arg name="gz_partition" default="rusty_balance_trial"/>
+  <arg name="spawn_pitch" default="equilibrium"/>
+  <arg name="phase" default="drive" description="Session profile for feedback, balance, trial or drive"/>
+  <arg name="calibration" default="$(find-pkg-share rusty_bringup)/config/gazebo_acceptance.json"
+       description="Acceptance report for the selected world and controller configuration"/>
+  <arg name="measurements" default=""/>
+  <arg name="controllers_file" default="$(find-pkg-share rusty_bringup)/config/rusty_controllers.yaml"/>
+  <arg name="imu_topic" default="/rusty/imu"/>
 
-    <set_env name="GZ_SIM_RESOURCE_PATH" value="$(env GZ_SIM_RESOURCE_PATH):$(find-pkg-share rusty_description)/.." />
+  <set_env name="ROS_DOMAIN_ID" value="$(var ros_domain_id)"/>
+  <set_env name="ROS_AUTOMATIC_DISCOVERY_RANGE" value="LOCALHOST"/>
+  <set_env name="GZ_PARTITION" value="$(var gz_partition)"/>
+  <set_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share rusty_description)/..:$(env GZ_SIM_RESOURCE_PATH '')"/>
 
-    <let name="urdf_path"
-        value="$(find-pkg-share rusty_description)/urdf/rusty.urdf.xacro" />
-    
-    <node pkg="robot_state_publisher" exec="robot_state_publisher" name="robot_state_publisher">
-        <param name="robot_description" value="$(command 'xacro $(var urdf_path)')" />
-    </node>
+  <let name="urdf" value="$(find-pkg-share rusty_description)/urdf/rusty.urdf.xacro"/>
+  <let name="world" value="$(find-pkg-share rusty_bringup)/worlds/rusty_balance.sdf"/>
+  <let name="bridge" value="$(find-pkg-share rusty_bringup)/config/gazebo_bridge.yaml"/>
 
-    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py" >
-        <arg name="gz_args" value="empty.sdf -r" />
-    </include>
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" name="robot_state_publisher" output="screen">
+    <param name="use_sim_time" value="true"/>
+    <param name="robot_description" value="$(command 'xacro $(var urdf) gazebo_control:=true controllers_file:=$(var controllers_file)')"/>
+  </node>
+  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+    <arg name="gz_args" value="-s $(var world)"/>
+    <arg name="on_exit_shutdown" value="true"/>
+  </include>
+  <executable if="$(var gui)" cmd="gz sim -g" output="screen"/>
+  <node pkg="ros_gz_bridge" exec="parameter_bridge" name="rusty_gazebo_bridge" output="screen">
+    <remap from="/rusty/imu" to="$(var imu_topic)"/>
+    <param name="config_file" value="$(var bridge)"/>
+  </node>
 
-    <node pkg="ros_gz_sim" exec="create" args="-topic robot_description"/>
-    
-    <let name="rviz_config_path"
-        value="$(find-pkg-share rusty_description)/rviz/display.rviz" />
-    
-    <node pkg="rviz2" exec="rviz2" output="screen"
-            args="-d $(var rviz_config_path)" />
+  <node pkg="rusty_bringup" exec="gazebo_balance_startup.py" name="rusty_balance_startup"
+        output="screen" on_exit="shutdown">
+    <param name="use_sim_time" value="true"/>
+    <param name="spawn_pitch" value="$(var spawn_pitch)" type="str"/>
+    <param name="phase" value="$(var phase)"/>
+    <param name="calibration" value="$(var calibration)" type="str"/>
+    <param name="measurements" value="$(var measurements)" type="str"/>
+    <param name="controllers_file" value="$(var controllers_file)"/>
+    <param name="world_file" value="$(var world)"/>
+  </node>
+  <node if="$(var rviz)" pkg="rviz2" exec="rviz2" output="screen"
+        args="-d $(find-pkg-share rusty_bringup)/rviz/balance.rviz">
+    <param name="use_sim_time" value="true"/>
+  </node>
 </launch>

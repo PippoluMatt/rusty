@@ -1,5 +1,80 @@
 controller_manager:
   ros__parameters:
+    use_sim_time: true
     update_rate: 500
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    rusty_lqr:
+      type: rusty_controllers/RustyLQRController
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
 
-    
+joint_state_broadcaster:
+  ros__parameters:
+    use_sim_time: true
+    joints: [left_wheel_joint, right_wheel_joint]
+    interfaces: [position, velocity]
+
+rusty_lqr:
+  ros__parameters:
+    use_sim_time: true
+    imu_frame: imu_link
+    enable_effort: false
+    # BEGIN DERIVED MODEL AND GAINS
+    # model_sha256 "aa0d6aab2051c1aa646a19ea9205b275c1199ae1ab6ed3b81db9cd48ee492a50"
+    # gravity_mps2 9.80665
+    # body_mass_kg 2.01483
+    # body_com_height_m 0.06278404179148143
+    # body_pitch_inertia_kg_m2 0.017751980766307768
+    # wheel_masses_kg [0.152865, 0.152865]
+    # wheel_spin_inertias_kg_m2 [0.00019538, 0.00019538]
+    # q_diagonal [399.99999999999994, 820.701587502936, 2500.0, 16.0]
+    # r_seed 87.16717011141901
+    # r_scale 16.0
+    # r 1394.6747217827042
+    # nominal_poles [[0.9376194938549767, 0.0], [0.9849194641977205, 0.0], [0.9903571728389885, 0.0], [0.9991989045272247, 0.0]]
+    sample_period_s: 0.002
+    period_min_s: 0.0015
+    period_max_s: 0.0025
+    wheel_radius_m: 0.05
+    wheel_track_m: 0.234
+    pitch_equilibrium_rad: -0.016652025690474515
+    yaw_inertia_kg_m2: 0.012408540420285347
+    longitudinal_ff_nm_per_mps2: 0.1238432
+    pitch_ff_rad_per_mps2: 0.20180225100540314
+    yaw_ff_nm_per_radps2: 0.005302795051403995
+    lqr_k: [-0.5119518365744818, -3.10247952830951, -1.4670860238700894, -0.3847592685728684]
+    wheel_effort_max_nm: [0.05355419935697271, 0.05355419935697271]
+    speed_pi: [0.13356942020421683, 0.004460197503422662, 0.06678471010210842]
+    yaw_pi: [0.13356942020421683, 0.004460197503422662, 0.06678471010210842]
+    # END DERIVED MODEL AND GAINS
+
+diff_drive_controller:
+  ros__parameters:
+    use_sim_time: true
+    left_wheel_names: [rusty_lqr/left_wheel_joint]
+    right_wheel_names: [rusty_lqr/right_wheel_joint]
+    wheel_radius: 0.05
+    wheel_separation: 0.234
+    open_loop: false
+    position_feedback: false
+    odom_frame_id: odom
+    base_frame_id: base_link
+    enable_odom_tf: true
+    publish_limited_velocity: true
+    publish_rate: 50.0
+    cmd_vel_timeout: 0.5
+    linear.x:
+      min_velocity: -0.02
+      max_velocity: 0.02
+      max_acceleration: 0.05
+      max_acceleration_reverse: -0.05
+      max_deceleration: -0.05
+      max_deceleration_reverse: 0.05
+    angular.z:
+      min_velocity: -0.10
+      max_velocity: 0.10
+      max_acceleration: 0.30
+      max_acceleration_reverse: -0.30
+      max_deceleration: -0.30
+      max_deceleration_reverse: 0.30

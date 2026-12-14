@@ -1,33 +1,47 @@
-#ifndef RUSTY_LQR_CONTROLLER_HPP
-#define RUSTY_LQR_CONTROLLER_HPP
+#ifndef RUSTY_CONTROLLERS__RUSTY_LQR_CONTROLLER_HPP_
+#define RUSTY_CONTROLLERS__RUSTY_LQR_CONTROLLER_HPP_
 
-#include "controller_interface/controller_interface.hpp"
+#include <array>
+#include <memory>
+#include <vector>
 
-namespace rusty_controller{
+#include "controller_interface/chainable_controller_interface.hpp"
+#include "sensor_msgs/msg/imu.hpp"
 
-class RustyLQRController : public controller_interface::ControllerInterface
+namespace rusty_controllers
 {
-public: 
-    RustyLQRController() = default;
+class RustyLQRController final : public controller_interface::ChainableControllerInterface
+{
+public:
+    RustyLQRController();
+    ~RustyLQRController() override;
 
     controller_interface::InterfaceConfiguration command_interface_configuration() const override;
     controller_interface::InterfaceConfiguration state_interface_configuration() const override;
-
     controller_interface::CallbackReturn on_init() override;
-    controller_interface::CallbackReturn on_configure
-        (const rclcpp_lifecycle::State & previous_state) override;
-    controller_interface::CallbackReturn on_activate
-        (const rclcpp_lifecycle::State & previous_state) override;
-    controller_interface::CallbackReturn on_deactivate
-        (const rclcpp_lifecycle::State & previous_state) override;
-    controller_interface::return_type update
-    (const rclcpp::Time & time, const rclcpp::Duration & period) override;
+    controller_interface::CallbackReturn on_configure(const rclcpp_lifecycle::State &) override;
+    controller_interface::CallbackReturn on_activate(const rclcpp_lifecycle::State &) override;
+    controller_interface::CallbackReturn on_deactivate(const rclcpp_lifecycle::State &) override;
+    controller_interface::CallbackReturn on_cleanup(const rclcpp_lifecycle::State &) override;
 
 protected:
-    std::vector<std::string> joint_names_;
-    std::string interface_name_;
-    
-};
+    std::vector<hardware_interface::CommandInterface::SharedPtr>
+    on_export_reference_interfaces_list() override;
+    std::vector<hardware_interface::StateInterface::SharedPtr> on_export_state_interfaces_list() override;
+    controller_interface::return_type update_reference_from_subscribers(
+        const rclcpp::Time &, const rclcpp::Duration &) override;
+    controller_interface::return_type update_and_write_commands(
+        const rclcpp::Time &, const rclcpp::Duration &) override;
 
-} // namespace rusty_controller
-#endif  // RUSTY_LQR_CONTROLLER_HPP
+private:
+    bool write_effort(const std::array<double, 2> & effort);
+    bool read_wheels(std::array<double, 2> & position, std::array<double, 2> & velocity) const;
+    void receive_imu(const sensor_msgs::msg::Imu & message);
+    void publish_diagnostics();
+
+    struct Impl;
+    std::unique_ptr<Impl> data_;
+};
+}  // namespace rusty_controllers
+
+#endif  // RUSTY_CONTROLLERS__RUSTY_LQR_CONTROLLER_HPP_

@@ -1,31 +1,41 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rusty">
 
+  <xacro:arg name="gazebo_control" default="false"/>
+  <xacro:arg name="controllers_file" default=""/>
+
   <!-- Modules -->
   <xacro:include filename="assemblies/materials.urdf"/>
   <xacro:include filename="assemblies/base.urdf"/>
   <xacro:include filename="assemblies/wheels.urdf"/>
   <xacro:include filename="assemblies/imu_sensor.urdf"/>
   <xacro:include filename="assemblies/lidar_sensor.urdf"/>
+  <xacro:if value="$(arg gazebo_control)">
+    <xacro:include filename="rusty.ros2_control.xacro"/>
+    <xacro:rusty_gazebo_control controllers_file="$(arg controllers_file)"/>
+  </xacro:if>
 
   <!-- Sensors -->
   <xacro:lidar_link prefix=""/>
 
   <!-- Chassis and wheels -->
   <xacro:chassis_link prefix=""/>
-  <xacro:wheel_link prefix="" side="right"
+  <xacro:wheel_link prefix="" side="right" gazebo_control="$(arg gazebo_control)"
                     mesh="package://rusty_description/meshes/rusty/right_wheel_link.obj"/>
-  <xacro:wheel_link prefix="" side="left"
+  <xacro:wheel_link prefix="" side="left" gazebo_control="$(arg gazebo_control)"
                     mesh="package://rusty_description/meshes/rusty/left_wheel_link.obj"/>
 
   <!-- IMU -->
   <xacro:imu_link prefix=""/>
+  <xacro:if value="$(arg gazebo_control)">
+    <xacro:gazebo_imu prefix=""/>
+  </xacro:if>
 
   <!-- Joints -->
-  <xacro:wheel_joint prefix="" side="right"
+  <xacro:wheel_joint prefix="" side="right" gazebo_control="$(arg gazebo_control)"
                      origin_xyz="-0.000564 -0.117000 -0.065436"
                      axis="0.000000 1.000000 0.000000"/>
-  <xacro:wheel_joint prefix="" side="left"
+  <xacro:wheel_joint prefix="" side="left" gazebo_control="$(arg gazebo_control)"
                      origin_xyz="-0.000564 0.117000 -0.065436"
                      axis="-0.000000 1.000000 0.000000"/>
   <xacro:imu_mount prefix="" parent="base_link"
