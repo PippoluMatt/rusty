@@ -33,12 +33,12 @@ Gazebo profile is 10 rad/s to leave room for corrective wheel motion. Spawn pitc
 
 ## Paused feedback and calibration
 
-Use the launch's isolated domain and Gazebo partition for all tools in the trial. Choose a
-unique pair of values for concurrent runs and pass the same values to the launch.
+The launch uses the shell's ROS domain and discovery settings. A shell with no `ROS_DOMAIN_ID`
+uses domain 0. For concurrent runs, use a unique `ros_domain_id` and `gz_partition` per launch
+and use those same settings in the terminals attached to each run. To inspect the current ROS
+graph while bypassing a stale CLI daemon, run `ros2 topic list --no-daemon`.
 
 ```bash
-export ROS_DOMAIN_ID=47 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
-export GZ_PARTITION=rusty_balance_trial
 ros2 launch rusty_bringup rusty_gazebo.launch.xml phase:=feedback gui:=false rviz:=false \
   measurements:=/tmp/rusty_timing.json
 ```
@@ -46,8 +46,7 @@ ros2 launch rusty_bringup rusty_gazebo.launch.xml phase:=feedback gui:=false rvi
 The launch opens both the Gazebo client and the `odom` RViz profile by default. Use `gui:=false`
 and `rviz:=false` for a headless run. The coordinator advances the paused world one 1 ms step at a time until the group
 is active, fresh wheel position, velocity and wrench are observed, and three fresh upright
-IMU samples qualify. The world targets a real-time factor of 0.25 to give the local
-clock and IMU bridges wall time to deliver each sample. The physics step and 500 Hz
+IMU samples qualify. The world targets a real-time factor of 0.75. The physics step and 500 Hz
 control rate are unchanged in simulation time. The startup deadline is 30 s at wall time and each step has 1 s to
 advance `/clock`. `phase:=feedback` leaves the world paused and inhibits both wheel outputs.
 With `measurements` set, it steps through a private, bounded reference stimulus with the
@@ -116,7 +115,7 @@ requests a separate zero at the next simulator write boundary.
 | `timing` | Period p99 ≤ 2.5 ms, IMU age ≤ 10 ms, measured encoder and reference delays, and accepted sampled model. Check exactly one `/clock` publisher, both effort claims and encoder odometry. Compare IMU and world pitch after URDF-to-SDF conversion. |
 | `standing` | Ten seconds within 2° pitch and 0.05 m horizontal drift on flat ground. |
 | `disturbance` | Use `/world/rusty_balance/wrench` to apply a repeatable pitch impulse chosen to produce about 5° of excursion. Record the wrench and pose, peak and drift. Require return to ≤ 2° within 2 s. Repeat during movement and saturation. |
-| `straight`, `turning` | Measure both directions at 0.02 m/s and 0.10 rad/s. Require settled absolute errors ≤ 0.005 m/s and ≤ 0.03 rad/s, cutoff preserved and wheel efforts inside their caps. |
+| `straight`, `turning` | Measure both directions at 0.04 m/s and 0.20 rad/s. Require settled absolute errors ≤ 0.005 m/s and ≤ 0.03 rad/s, cutoff preserved and wheel efforts inside their caps. |
 | `timeout` | Stop publishing without a final zero. Check the stock limiter after 0.5 s, and measure ≤ 0.005 m/s and ≤ 0.03 rad/s within another 2 s with balance active. |
 | `tilt_cutoff`, `sensor_cutoff` | Push past 35°, or interrupt/reject required feedback. Measure ≤ 3 ms from fault detection to an explicit two-wheel zero at physics and verify the latch. |
 | `orderly_release`, `forced_release`, `failed_activation` | Observe explicit two-wheel zero before orderly release, then observe post-release force and fallback velocity. Test forced release starting with nonzero effort and failed activation separately. |
@@ -127,7 +126,7 @@ For a repeatable disturbance, send a torque about the lateral axis using Gazebo 
 Calibrate the magnitude and record the actual value for repeated trials.
 
 ```bash
-gz topic -t /world/rusty_balance/wrench -m gz.msgs.EntityWrench -p \
+GZ_PARTITION=${GZ_PARTITION:-rusty_balance_trial} gz topic -t /world/rusty_balance/wrench -m gz.msgs.EntityWrench -p \
   'entity: {name: "rusty::base_link", type: LINK}, wrench: {torque: {y: 1.0}}'
 ```
 
@@ -145,16 +144,36 @@ The launch defaults to `phase:=drive` and uses the installed acceptance record. 
 applies to the tested model, controller configuration, world and ROS backend versions. Use
 `calibration:=<path>` for a changed setup with a new report. [Installed acceptance record](config/gazebo_acceptance.json)
 
-When `status` reports `ready`, copy its session `input` field into `RUSTY_INPUT` and start
-keyboard teleop in a terminal in the same ROS domain. The launch enforces the model's limits
-on commands, including combined forward and turning requests.
+Run the keyboard helper in a second terminal with the workspace sourced.
 
 ```bash
-source install/setup.bash
-export ROS_DOMAIN_ID=47 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
-ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
-  -p stamped:=true -p use_sim_time:=true -p speed:=0.02 -p turn:=0.10 \
-  -r cmd_vel:="$RUSTY_INPUT"
+ros2 run rusty_bringup gazebo_teleop.py
+```
+
+The helper waits for `ready` and starts `teleop_twist_keyboard` with the session topic and
+simulation timestamps. It starts at 0.03 m/s and 0.15 rad/s. Hold a movement key for sustained
+motion. Use `w`/`x` to adjust linear speed and `e`/`c` to adjust turning speed. Diff drive caps
+requests at 0.04 m/s and 0.20 rad/s. The balancer scales combined requests to keep both wheel
+references within 1 rad/s. A keypress sends one command, and diff drive begins braking after
+0.5 s of simulation time without a fresh command.
+
+The coordinator logs publisher discovery and reasons for rejecting stale or invalid stamped
+commands. During motion, the diagnostics report `left_reference` and `right_reference`.
+Use the `input` from the status message to publish at 0.04 m/s for 5 s of wall time.
+
+```bash
+RUSTY_INPUT=$(ros2 topic echo --once --qos-durability transient_local --field data \
+  /rusty_balance_startup/status | head -1 | python3 -c 'import json,sys; print(json.load(sys.stdin)["input"])')
+ros2 topic pub -s -r 10 -t 50 "$RUSTY_INPUT" geometry_msgs/msg/TwistStamped \
+  '{header: {stamp: now}, twist: {linear: {x: 0.04}}}'
+```
+
+The `header.stamp: now` field is required: `-s` only makes the CLI node read the simulation
+clock, it does not stamp the header, and an unstamped command is rejected.
+
+Disarm from a separate terminal; the keyboard keeps ownership of its own terminal:
+
+```bash
 ros2 service call /rusty_balance_startup/disarm std_srvs/srv/Trigger '{}'
 ```
 
@@ -167,7 +186,7 @@ world to be paused and the robot to be stationary before requesting rearm.
 ros2 service call /rusty_balance_startup/rearm std_srvs/srv/Trigger '{}'
 ```
 
-Use the new session topic when the coordinator reports readiness. The coordinator unloads
+Restart the keyboard helper after rearming to connect to the new session. The coordinator unloads
 stock diff drive after zero effort is observed, then gives the reloaded controller a fresh
 private command topic and odometry origin. Command stamps must be strictly after rearm,
 no later than the current simulation clock, and younger than 0.5 s. For an orderly run exit,
@@ -184,14 +203,14 @@ time except the startup deadline.
 | Check | Observation |
 | --- | --- |
 | Build and load | Three ROS packages built. Five C++ controller tests passed. Both Xacro profiles expanded; the Gazebo SDF retained `imu_link`, the fixed mount and both wheel contact shapes. The installed controller loaded and switched as a group. |
-| Chain timing | The balancer ran before diff drive. The period p99 was 2 ms over 80 observed updates. The pre-physics encoder observation was 1 ms old. Wheel references arrived one control update later, with 1 ms maximum ROS clock delivery lag. Nominal feedback check maximum IMU age was 2 ms. The combined sampled model also passed with the 4 ms maximum observed in full trials, with largest transverse pole magnitude 0.999901. |
-| Upright with RViz2 | Over 10 s, peak measured pitch was 0.954°, horizontal drift was below 1 nm, and maximum IMU age was 4 ms. |
-| Startup faults | The tilted spawn stopped with `start_pose`. Missing IMU stopped at the 30 s wall-time deadline with admission closed. |
-| Disturbance and saturation | The calibrated gains recovered from −5° and +5° poses into ±2° in 0.112 s and 0.587 s respectively. Horizontal drift was 0.013 m and 0.025 m. During forward motion, a 0.0125 N·m·s impulse produced a 4.65° peak. Pitch recovered after 0.384 s and speed tracking returned within tolerance after leaving saturation. |
-| Tilt and sensor cutoff | From a tilt trip, a rejected IMU sample and IMU expiry, the probe observed both wheel commands at explicit zero after 1 ms in each case. IMU expiry was detected at 12 ms sample age on the 2 ms control grid. |
-| Release and rewind | Orderly shutdown observed zero before release. Forced release from nonzero effort produced explicit zero at the next physics step with the simulator-side clear. An in-process rewind closed the session and recorded both efforts zero with the interlock latched during reset. With the simulated hardware inactive, group activation failed and the probe recorded no nonzero wheel command. |
-| Rearm and command freshness | Rearm removed the prior diff-drive subscriber. Zero-stamped, pre-rearm, future and prior-session messages kept the wheel references at zero. A valid command on the new session reached 0.4 rad/s wheel references. |
-| Straight and turning | Maximum settled errors in either direction were 0.00062 m/s at 0.02 m/s and 0.0073 rad/s at 0.10 rad/s. |
-| Timeout | By 2.35 s after the last nonzero command stamp, the wheel reference was zero and speed was within 0.000018 m/s and 0.00335 rad/s of rest, with balance active. |
-| Initial gain seed | The sampled model and Gazebo both reached the tilt cutoff on the acceleration-limited 0.02 m/s command. The calibrated DARE weight kept the same effort cap and removed the saturation in the sampled command ramps. |
-| Keyboard | An actual `teleop_twist_keyboard` session sent stamped forward commands. Wheel references reached 0.4 rad/s and stock encoder odometry reported forward travel. |
+| Chain timing | The balancer ran before diff drive. The period p99 was 2 ms over 80 observed updates. The pre-physics encoder observation was 1 ms old. Wheel references arrived one control update later, with 1 ms maximum ROS clock delivery lag. The maximum IMU age during the paused capture was 2 ms. The acceptance record includes the largest IMU age observed during the running trials and the sampled model result for that age. |
+| Upright | Over 10 s, peak measured pitch was 0.954°, wheel encoders showed no drift, and the measured real-time factor was 0.75. |
+| Startup faults | The tilted spawn stopped with `start_pose` and zero wheel effort. In the initial trial, missing IMU stopped at the 30 s wall-time deadline with admission closed. |
+| Disturbance and saturation | A 0.0125 N·m·s impulse at rest produced a 3.22° peak with saturation. Pitch recovered to ±2° in 0.284 s after the peak. The acceptance record includes the impulse and recovery measurements during forward motion. |
+| Tilt and sensor cutoff | The probe observed both wheel commands at explicit zero 1 ms after a tilt trip or IMU expiry. IMU expiry was detected at 12 ms sample age on the 2 ms control grid. |
+| Release and rewind | Orderly shutdown observed zero before release. Forced release from nonzero effort produced explicit zero at the physics boundary. An in-process rewind closed the session and recorded both efforts at zero with the interlock latched during reset. With simulated hardware inactive in the initial trial, group activation failed and the probe recorded zero wheel effort. |
+| Rearm and command freshness | Rearm removed the prior diff-drive subscriber. Zero-stamped, pre-rearm, future and prior-session messages kept the wheel references at zero. A valid 0.04 m/s command on the new session reached 0.8 rad/s wheel references. |
+| Straight, turning and combined motion | Both directions tracked the new limits within 0.005 m/s and 0.03 rad/s. The combined command reached the 1 rad/s wheel reference cap. |
+| Timeout | By 2.35 s after the last command, wheel references were zero, linear speed was within 0.005 m/s of rest, and yaw rate was within 0.03 rad/s, with balance active. |
+| Initial gain seed | In the original trial, the sampled model and Gazebo reached the tilt cutoff during the acceleration-limited 0.02 m/s command. The calibrated DARE weight kept the same effort cap and removed the saturation in the sampled command ramps. |
+| Keyboard | The default launch started Gazebo and RViz with no domain override. The keyboard helper connected on the same ROS graph. The `w` key increased measured straight speed from 0.030 to 0.040 m/s, and the encoders recorded 0.104 m of forward travel over a 3 s input. |

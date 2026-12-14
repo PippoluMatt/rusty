@@ -273,7 +273,7 @@ def sampled_check(parameters, provenance, measurements):
     return worst
 
 
-def saturation_check(parameters, plant, measurements):
+def saturation_check(parameters, plant, measurements, drive):
     """Replay the nominal command ramp with the production allocation and measured delays."""
     dt = parameters['sample_period_s']
     ad, bd = zoh(np.array(plant['a']), np.array(plant['b']), dt)
@@ -288,11 +288,17 @@ def saturation_check(parameters, plant, measurements):
     delays = [int(np.ceil(measurements[key] / (dt * 1e9))) for key in
               ('imu_age_max_ns', 'encoder_age_max_ns', 'reference_delay_max_ns')]
     imu_delay, encoder_delay, reference_delay = delays
+    linear = drive.get('linear.x', {})
+    angular = drive.get('angular.z', {})
+    forward, reverse = linear.get('max_velocity', 0.02), linear.get('min_velocity', -0.02)
+    left_turn, right_turn = angular.get('max_velocity', 0.10), angular.get('min_velocity', -0.10)
     results = {}
-    for name, demand in [('forward', [0.02, 0.0]), ('reverse', [-0.02, 0.0]),
-                         ('left', [0.0, 0.10]), ('right', [0.0, -0.10]),
-                         ('combined', [0.02, 0.10])]:
+    for name, demand in [('forward', [forward, 0.0]), ('reverse', [reverse, 0.0]),
+                         ('left', [0.0, left_turn]), ('right', [0.0, right_turn]),
+                         ('combined', [forward, left_turn])]:
         demand = np.array(demand)
+        demand_peak_wheel = (abs(demand[0]) + track * abs(demand[1]) / 2) / radius
+        settled_reference = demand / max(1.0, demand_peak_wheel)
         state = np.zeros(5)
         states = [state.copy()] * (max(imu_delay, encoder_delay) + 1)
         commands = [np.zeros(2)] * (reference_delay + 1)
@@ -341,7 +347,7 @@ def saturation_check(parameters, plant, measurements):
             states.pop(0)
             peak = max(peak, abs(state[1] + parameters['pitch_equilibrium_rad']))
             if 2.5 <= elapsed < 3.0:
-                settled_error = np.maximum(settled_error, np.abs(state[[2, 4]] - demand))
+                settled_error = np.maximum(settled_error, np.abs(state[[2, 4]] - settled_reference))
             if elapsed >= 5.0:
                 stop_error = np.maximum(stop_error, np.abs(state[[2, 4]]))
             if peak >= np.deg2rad(35):
@@ -380,10 +386,11 @@ def main():
         generated = ''.join(f'    # {key} {json.dumps(value)}\n' for key, value in comments.items())
         generated += ''.join(f'    {key}: {json.dumps(value)}\n' for key, value in parameters.items())
         args.controllers.write_text(before + BEGIN + '\n' + generated + END + after)
+    config = yaml.safe_load(args.controllers.read_text()) if args.controllers else {}
     if args.controllers:
-        config = yaml.safe_load(args.controllers.read_text())['rusty_lqr']['ros__parameters']
-        if not all(key in config and np.shape(config[key]) == np.shape(value) and
-                   np.allclose(config[key], value, rtol=1e-10, atol=1e-12)
+        lqr = config['rusty_lqr']['ros__parameters']
+        if not all(key in lqr and np.shape(lqr[key]) == np.shape(value) and
+                   np.allclose(lqr[key], value, rtol=1e-10, atol=1e-12)
                    for key, value in parameters.items()):
             parser.error('Controller YAML differs from the derived model')
     if args.measurements:
@@ -391,7 +398,8 @@ def main():
         worst = sampled_check(parameters, provenance, measurements)
         provenance['measured_max_pole_magnitude'] = worst
         provenance['measurements'] = measurements
-        provenance['sampled_motion'] = saturation_check(parameters, provenance, measurements)
+        drive = config.get('diff_drive_controller', {}).get('ros__parameters', {})
+        provenance['sampled_motion'] = saturation_check(parameters, provenance, measurements, drive)
         if args.report:
             report = dict(provenance, controllers_sha256=hashlib.sha256(args.controllers.read_bytes()).hexdigest(),
                           world_sha256=hashlib.sha256(args.world.read_bytes()).hexdigest())

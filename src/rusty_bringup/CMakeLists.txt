@@ -3,7 +3,7 @@ project(rusty_bringup)
 
 find_package(ament_cmake REQUIRED)
 install(DIRECTORY launch config worlds rviz DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/gazebo_balance_startup.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/gazebo_balance_startup.py scripts/gazebo_teleop.py DESTINATION lib/${PROJECT_NAME})
 install(FILES README.md DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_TESTING)

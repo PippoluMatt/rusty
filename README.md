@@ -114,6 +114,13 @@ source install/setup.bash
 ros2 launch rusty_bringup rusty_gazebo.launch.xml
 ```
 
+Avvia il controllo da tastiera in un secondo terminale.
+
+```bash
+source install/setup.bash
+ros2 run rusty_bringup gazebo_teleop.py
+```
+
 ```bash
 # 3. addestra la policy: prima l'equilibrio, poi la navigazione calda dallo stadio 1
 cd rusty_training

@@ -1,8 +1,8 @@
 <launch>
   <arg name="rviz" default="true" description="Open the RViz2 balance view"/>
   <arg name="gui" default="true" description="Open the Gazebo client"/>
-  <arg name="ros_domain_id" default="47"/>
-  <arg name="gz_partition" default="rusty_balance_trial"/>
+  <arg name="ros_domain_id" default="$(env ROS_DOMAIN_ID 0)" description="ROS domain for an isolated run"/>
+  <arg name="gz_partition" default="$(env GZ_PARTITION rusty_balance_trial)"/>
   <arg name="spawn_pitch" default="equilibrium"/>
   <arg name="phase" default="drive" description="Session profile for feedback, balance, trial or drive"/>
   <arg name="calibration" default="$(find-pkg-share rusty_bringup)/config/gazebo_acceptance.json"
@@ -12,7 +12,6 @@
   <arg name="imu_topic" default="/rusty/imu"/>
 
   <set_env name="ROS_DOMAIN_ID" value="$(var ros_domain_id)"/>
-  <set_env name="ROS_AUTOMATIC_DISCOVERY_RANGE" value="LOCALHOST"/>
   <set_env name="GZ_PARTITION" value="$(var gz_partition)"/>
   <set_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share rusty_description)/..:$(env GZ_SIM_RESOURCE_PATH '')"/>
 

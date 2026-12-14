@@ -88,29 +88,29 @@
     "encoder_age_max_ns": 1000000,
     "reference_delay_max_ns": 2000000,
     "sample_updates": 80,
-    "sample_reference_matches": 63,
-    "ros_clock_lag_max_ns": 1000000,
-    "reference_delay_unaligned_max_ns": 3000000,
-    "update_order": "balancer_then_diff_drive",
-    "feedback_imu_age_max_ns": 2000000,
+    "sample_reference_matches": 64,
     "backend_versions": {
       "controller_manager": "6.14.0",
       "diff_drive_controller": "6.11.0",
       "gz_ros2_control": "3.0.9",
       "ros_gz_bridge": "3.0.12",
       "gz_sim_vendor": "0.4.8"
-    }
+    },
+    "ros_clock_lag_max_ns": 1000000,
+    "reference_delay_unaligned_max_ns": 3000000,
+    "update_order": "balancer_then_diff_drive",
+    "feedback_imu_age_max_ns": 2000000
   },
   "sampled_motion": {
     "forward": {
-      "peak_pitch_deg": 1.6511711220414615,
+      "peak_pitch_deg": 1.650958187706471,
       "saturation_steps": 0,
       "settled_error": [
-        5.365612743938805e-05,
+        0.00013262253310340755,
         0.0
       ],
       "stop_error": [
-        4.051121194622524e-05,
+        9.214647828987851e-05,
         0.0
       ],
       "passed": true
@@ -119,11 +119,11 @@
       "peak_pitch_deg": 1.651453749673879,
       "saturation_steps": 0,
       "settled_error": [
-        5.365612743938805e-05,
+        0.00013262253310340755,
         0.0
       ],
       "stop_error": [
-        4.051121194622524e-05,
+        9.214647828987851e-05,
         0.0
       ],
       "passed": true
@@ -133,11 +133,11 @@
       "saturation_steps": 0,
       "settled_error": [
         0.0,
-        3.6257550369844793e-06
+        6.739725966931065e-06
       ],
       "stop_error": [
         0.0,
-        3.1020089476341224e-06
+        5.640449847025002e-06
       ],
       "passed": true
     },
@@ -146,30 +146,30 @@
       "saturation_steps": 0,
       "settled_error": [
         0.0,
-        3.6257550369844793e-06
+        6.739725966931065e-06
       ],
       "stop_error": [
         0.0,
-        3.1020089476341224e-06
+        5.640449847025002e-06
       ],
       "passed": true
     },
     "combined": {
-      "peak_pitch_deg": 1.6511711220414618,
+      "peak_pitch_deg": 1.6534779028917475,
       "saturation_steps": 0,
       "settled_error": [
-        5.365612743939499e-05,
-        3.6257550371787683e-06
+        9.814337194323508e-05,
+        1.385793410724201e-05
       ],
       "stop_error": [
-        4.0511211946225224e-05,
-        3.1020089475250377e-06
+        7.182531930830576e-05,
+        1.4918984470940104e-05
       ],
       "passed": true
     }
   },
-  "controllers_sha256": "4956cab81faad262d2c5cd1b8d2299eb91b07cdddcefeb53bb61916ee054f3f3",
-  "world_sha256": "f8a1f723091cee7a4a0c542e4a7413e5fe308a7c6f3416227481e7b573e1455e",
+  "controllers_sha256": "ba6408c8e48a4f9e373569c5f8efa54b844a9415de60c01e84ddbcb41e7d651b",
+  "world_sha256": "110383cfe7e3b22dfa9ad0889e6b2e7dff1ebf992ab55568d38ced7928635e3f",
   "date": "2026-12-14",
   "gazebo_trials": {
     "timing": {
@@ -180,7 +180,7 @@
         "encoder_age_max_ns": 1000000,
         "reference_delay_max_ns": 2000000,
         "sample_updates": 80,
-        "sample_reference_matches": 63,
+        "sample_reference_matches": 64,
         "ros_clock_lag_max_ns": 1000000,
         "update_order": "balancer_then_diff_drive"
       }
@@ -189,45 +189,30 @@
       "passed": true,
       "evidence": "Local verification results in the bringup README",
       "observations": {
-        "sim_time_s": 11.0,
-        "peak_world_pitch_deg": 0.954090792411407,
-        "drift_m": 4.9272135068665445e-11,
+        "peak_pitch_deg": 0.9540893204518468,
+        "max_drift_m": 0.0,
         "imu_age_max_ns": 4000000,
-        "peak_roll_deg": 2.4459434354159348e-08
+        "realtime_factor": 0.7495074595053703
       }
     },
     "disturbance": {
       "passed": true,
       "evidence": "Local verification results in the bringup README",
       "observations": {
-        "positive_pose": {
-          "peak_pitch_deg": 5.0127705862267185,
-          "drift_m": 0.025264550570703526,
-          "peak_to_within_2deg_s": 0.587,
-          "saturation_samples": 50
+        "at_rest": {
+          "peak_pitch_deg": 3.2245491752167603,
+          "settled_pitch_deg": 0.9344941638583728,
+          "pitch_recovery_s": 0.2840000000000007,
+          "saturation_steps_observed": 25,
+          "settled_speed_mps": -0.004464
         },
-        "negative_pose": {
-          "peak_pitch_deg": 5.0030114702466175,
-          "drift_m": 0.013018587766885002,
-          "peak_to_within_2deg_s": 0.112,
-          "saturation_samples": 23
-        },
-        "moving_impulse_nm_s": 0.0125,
-        "moving_recovery": {
-          "peak_pitch_deg": 4.653563212052546,
-          "peak_to_within_2deg_s": 0.384,
-          "saturation_samples": 118,
-          "final_window": {
-            "name": "moving_recovery",
-            "count": 150,
-            "max_speed_error": 0.00179,
-            "max_yaw_error": 0.001407,
-            "mean_speed": 0.018307353333333335,
-            "mean_yaw": 0.0013932666666666667,
-            "peak_pitch_deg": 0.9470419395717377,
-            "max_reference": 0.4,
-            "max_imu_age_ns": 2000000
-          }
+        "while_moving": {
+          "impulse_nm_s": 0.008,
+          "peak_pitch_deg": 2.004149071588107,
+          "settled_pitch_deg": 0.9450938830682929,
+          "pitch_recovery_s": 0.013999999999995794,
+          "saturation_steps_observed": 23,
+          "settled_speed_mps": 0.037958
         }
       }
     },
@@ -236,12 +221,26 @@
       "evidence": "Local verification results in the bringup README",
       "observations": {
         "forward": {
-          "max_speed_error": 8.100000000000121e-05,
-          "mean_speed": 0.02002657142857143
+          "max_speed_error_mps": 1.1000000000004062e-05,
+          "max_yaw_error_radps": 0.010615,
+          "max_reference_radps": 0.8,
+          "max_effort_nm": 0.01661,
+          "peak_pitch_deg": 1.6384874067356152,
+          "max_imu_age_ns": 2000000,
+          "stopped_speed_mps": 4.1e-05,
+          "stopped_yaw_radps": 0.006344,
+          "stopped_reference_radps": 0.0
         },
         "reverse": {
-          "max_speed_error": 0.0006169999999999995,
-          "mean_speed": -0.02013097142857143
+          "max_speed_error_mps": 2.8000000000000247e-05,
+          "max_yaw_error_radps": 0.015049,
+          "max_reference_radps": 0.8,
+          "max_effort_nm": 0.016728,
+          "peak_pitch_deg": 1.6432429564352011,
+          "max_imu_age_ns": 2000000,
+          "stopped_speed_mps": 4e-05,
+          "stopped_yaw_radps": 0.003263,
+          "stopped_reference_radps": 0.0
         }
       }
     },
@@ -250,12 +249,26 @@
       "evidence": "Local verification results in the bringup README",
       "observations": {
         "left": {
-          "max_yaw_error": 0.007287000000000002,
-          "mean_yaw": 0.09283805714285713
+          "max_speed_error_mps": 5.9e-05,
+          "max_yaw_error_radps": 0.006737000000000021,
+          "max_reference_radps": 0.468,
+          "max_effort_nm": 0.00085,
+          "peak_pitch_deg": 0.9670381666218035,
+          "max_imu_age_ns": 2000000,
+          "stopped_speed_mps": 4.7e-05,
+          "stopped_yaw_radps": 0.00453,
+          "stopped_reference_radps": 0.0
         },
         "right": {
-          "max_yaw_error": 0.002265000000000003,
-          "mean_yaw": -0.09778440857142856
+          "max_speed_error_mps": 6.1e-05,
+          "max_yaw_error_radps": 0.012907000000000002,
+          "max_reference_radps": 0.468,
+          "max_effort_nm": 0.000851,
+          "peak_pitch_deg": 0.9673246455193688,
+          "max_imu_age_ns": 4000000,
+          "stopped_speed_mps": 5.3e-05,
+          "stopped_yaw_radps": 5.1e-05,
+          "stopped_reference_radps": 0.0
         }
       }
     },
@@ -263,9 +276,9 @@
       "passed": true,
       "evidence": "Local verification results in the bringup README",
       "observations": {
-        "max_speed_error": 1.8e-05,
-        "max_yaw_error": 0.003341,
-        "max_reference": 0.0,
+        "speed_mps": 5.3e-05,
+        "yaw_radps": 0.006344,
+        "wheel_reference_radps": 0.0,
         "seconds_after_last_command": 2.35
       }
     },
@@ -274,7 +287,6 @@
       "evidence": "Local verification results in the bringup README",
       "observations": {
         "fault": "tilt",
-        "peak_pitch_deg": 40.10637218680333,
         "zero_latency_ns": 1000000
       }
     },
@@ -282,9 +294,9 @@
       "passed": true,
       "evidence": "Local verification results in the bringup README",
       "observations": {
-        "cutoff": "imu_age",
-        "imu_age_ns": 12000000,
-        "fault_to_zero_ns": 1000000
+        "fault": "imu_age",
+        "zero_latency_ns": 1000000,
+        "imu_age_ns": 12000000
       }
     },
     "orderly_release": {
@@ -299,18 +311,15 @@
       "passed": true,
       "evidence": "Local verification results in the bringup README",
       "observations": {
-        "zero_after_group_deactivation_ns": 1000000,
-        "efforts_nm": [
-          0.0,
-          0.0
-        ]
+        "explicit_zero_at_physics": true,
+        "zero_observations": 2
       }
     },
     "failed_activation": {
       "passed": true,
       "evidence": "Local verification results in the bringup README",
       "observations": {
-        "inactive_sim_hardware": true,
+        "fault": "start_pose",
         "peak_effort_nm": 0.0
       }
     },
@@ -321,20 +330,53 @@
         "old_subscription_count": 0,
         "new_session": true,
         "rejected_reference_max_radps": 0.0,
-        "accepted_reference_max_radps": 0.4
+        "accepted_reference_max_radps": 0.8
       }
     },
     "rewind": {
       "passed": true,
       "evidence": "Local verification results in the bringup README",
       "observations": {
-        "zero_observations_with_interlock": 1
+        "explicit_zero_at_physics": true,
+        "zero_observations": 1
       }
     }
   },
+  "combined_motion": {
+    "max_speed_error_mps": 6.074132492113471e-05,
+    "max_yaw_error_radps": 0.0005607066246056669,
+    "max_reference_radps": 1.0,
+    "max_effort_nm": 0.016516,
+    "peak_pitch_deg": 1.6331016034613854,
+    "max_imu_age_ns": 2000000,
+    "stopped_speed_mps": 3.3e-05,
+    "stopped_yaw_radps": 0.003965,
+    "stopped_reference_radps": 0.0
+  },
   "keyboard": {
-    "max_reference_radps": 0.4,
-    "peak_encoder_odometry_mps": 0.03448750791929432,
-    "peak_effort_nm": 0.017169
+    "forward_default": {
+      "steady_speed_mps": 0.030026613231552163,
+      "steady_yaw_rate_radps": 0.008916414758269719,
+      "left_reference_radps": 0.6,
+      "right_reference_radps": 0.6,
+      "peak_steady_effort_nm": 1.9e-05,
+      "encoder_distance_m": 0.06686268110638376
+    },
+    "forward_faster": {
+      "steady_speed_mps": 0.04002053645833333,
+      "steady_yaw_rate_radps": 0.009183471354166667,
+      "left_reference_radps": 0.8000000000000002,
+      "right_reference_radps": 0.8000000000000002,
+      "peak_steady_effort_nm": 7e-06,
+      "encoder_distance_m": 0.10440538408101036
+    },
+    "turn_faster": {
+      "steady_speed_mps": -6.80877659574468e-05,
+      "steady_yaw_rate_radps": 0.18049897872340426,
+      "left_reference_radps": -0.468,
+      "right_reference_radps": 0.468,
+      "peak_steady_effort_nm": 6e-06,
+      "encoder_distance_m": 4.7357515726426084e-05
+    }
   }
 }

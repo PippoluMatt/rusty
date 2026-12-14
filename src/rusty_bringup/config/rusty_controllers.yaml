@@ -65,15 +65,15 @@ diff_drive_controller:
     publish_rate: 50.0
     cmd_vel_timeout: 0.5
     linear.x:
-      min_velocity: -0.02
-      max_velocity: 0.02
+      min_velocity: -0.04
+      max_velocity: 0.04
       max_acceleration: 0.05
       max_acceleration_reverse: -0.05
       max_deceleration: -0.05
       max_deceleration_reverse: 0.05
     angular.z:
-      min_velocity: -0.10
-      max_velocity: 0.10
+      min_velocity: -0.20
+      max_velocity: 0.20
       max_acceleration: 0.30
       max_acceleration_reverse: -0.30
       max_deceleration: -0.30

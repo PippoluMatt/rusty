@@ -88,6 +88,10 @@ class BalanceStartup(Node):
         self.session = ''
         self.armed = False
         self.teleop_sub = None
+        self.teleop_publishers = None
+        self.input_topic = ''
+        self.input_check = 0.0
+        self.rejected = 0
         self.relay = None
         self.rearm_stamp = 0
         self.requested = None
@@ -346,6 +350,10 @@ class BalanceStartup(Node):
             public = f'/rusty/{channel}/{self.session}/cmd_vel'
             self.relay = self.create_publisher(TwistStamped, private, 1)
             self.teleop_sub = self.create_subscription(TwistStamped, public, self.on_command, 1)
+            self.input_topic = public
+            self.teleop_publishers = None
+            self.input_check = 0.0
+            self.rejected = 0
             self.state('ready', input=public, rearm_stamp_ns=self.rearm_stamp)
             self.get_logger().info(f'Command input {public} ready')
         else:
@@ -358,19 +366,51 @@ class BalanceStartup(Node):
     def on_command(self, command):
         if self.relay is None or self.stop_pending() or not self.diagnostic or \
                 self.diagnostic[1] != 'Balancing' or not {BALANCER, DRIVE} <= self.active_controllers:
+            self.reject('admission closed or the balance chain is not active')
             return
         stamp = stamp_ns(command.header.stamp)
         twist = command.twist
         components = (twist.linear.x, twist.linear.y, twist.linear.z,
                       twist.angular.x, twist.angular.y, twist.angular.z)
-        if (all(map(isfinite, components)) and command.header.stamp.nanosec < 1_000_000_000 and
-                self.rearm_stamp < stamp <= self.clock_ns and self.clock_ns - stamp < COMMAND_TIMEOUT_NS):
+        if not all(map(isfinite, components)):
+            self.reject('non-finite twist component')
+        elif command.header.stamp.nanosec >= 1_000_000_000:
+            self.reject('invalid nanosecond stamp field')
+        elif stamp <= self.rearm_stamp:
+            self.reject('stamp at or before this session rearm')
+        elif stamp > self.clock_ns:
+            self.reject('stamp ahead of the simulation clock; teleop needs -p use_sim_time:=true')
+        elif self.clock_ns - stamp >= COMMAND_TIMEOUT_NS:
+            self.reject('stamp older than the 0.5 s command timeout')
+        else:
             self.relay.publish(command)
+
+    def reject(self, reason):
+        self.rejected += 1
+        self.get_logger().warning(
+            f'Rejected teleop command ({reason}); {self.rejected} so far on {self.input_topic}',
+            throttle_duration_sec=2.0)
+
+    def report_teleop(self):
+        # Tell the operator whether a teleop publisher actually reached the session input.
+        now = time.monotonic()
+        if self.relay is None or now - self.input_check < 1.0:
+            return
+        self.input_check = now
+        count = len(self.get_publishers_info_by_topic(self.input_topic))
+        if count == self.teleop_publishers:
+            return
+        self.teleop_publishers = count
+        if count:
+            self.get_logger().info(f'Teleop publisher connected on {self.input_topic}')
+        else:
+            self.get_logger().info(f'Waiting for a command publisher on {self.input_topic}')
 
     def close_admission(self):
         if self.teleop_sub is not None:
             self.destroy_subscription(self.teleop_sub)
             self.teleop_sub = None
+        self.teleop_publishers = None
         if self.relay is not None:
             self.destroy_publisher(self.relay)
             self.relay = None
@@ -509,6 +549,7 @@ class BalanceStartup(Node):
         self.activate(deadline, include_broadcaster=True)
         while rclpy.ok():
             rclpy.spin_once(self, timeout_sec=0.005)
+            self.report_teleop()
             request, self.requested = self.requested, None
             if self.rewind:
                 raise StartupError('Simulation time rewound; restart Gazebo and the controller manager before rearming')
