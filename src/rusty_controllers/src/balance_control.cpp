@@ -9,7 +9,7 @@ namespace rusty_controllers
 {
 namespace
 {
-constexpr double kLeanLimit = 2.0 * std::numbers::pi / 180.0;
+constexpr double kLeanLimit = 6.0 * std::numbers::pi / 180.0;
 constexpr double kPositionErrorLimit = 0.05;
 
 bool finite(double value) { return std::isfinite(value); }
@@ -69,7 +69,8 @@ BalanceOutput BalanceControl::step(const BalanceGains & gains, const BalanceInpu
 
     BalanceOutput output;
     const auto & [left, right] = input.wheel_reference;
-    const double divisor = std::max({kWheelReferenceLimit, std::abs(left), std::abs(right)});
+    const double peak = std::max(std::abs(left), std::abs(right));
+    const double divisor = std::max(1.0, peak / kWheelReferenceLimit);
     output.references = {left / divisor, right / divisor};
     const auto & [ref_left, ref_right] = output.references;
     const double speed_reference = gains.radius * std::midpoint(ref_left, ref_right);
@@ -103,12 +104,15 @@ BalanceOutput BalanceControl::step(const BalanceGains & gains, const BalanceInpu
     const double yaw_acceleration = symmetric_limit(raw_yaw, kYawAccelerationLimit);
     output.pitch_reference = gains.pitch_ff * acceleration;
     const auto & [kx, kp, kv, kd] = gains.lqr;
-    const double priority = -(kp * pitch + kv * output.speed + kd * input.pitch_rate);
+    // Keep the speed error out of the reserved balance priority so a nonzero
+    // reference does not saturate the priority term before it cancels in motion.
+    const double priority = -(kp * pitch + kd * input.pitch_rate);
     const double base = symmetric_limit(priority / 2.0,
         std::min(gains.effort_max[0], gains.effort_max[1]));
     output.priority_effort = 2.0 * base;
     const double motion = -(kx * (output.axle_position - position_reference_)) +
-        kp * output.pitch_reference + kv * speed_reference + gains.longitudinal_ff * acceleration;
+        kp * output.pitch_reference + kv * (speed_reference - output.speed) +
+        gains.longitudinal_ff * acceleration;
     const double yaw = gains.yaw_ff * yaw_acceleration;
     const Wheels increment{(motion - yaw) / 2.0, (motion + yaw) / 2.0};
     output.motion_scale = std::clamp(std::min(

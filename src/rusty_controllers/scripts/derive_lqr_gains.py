@@ -8,10 +8,17 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 import numpy as np
+from scipy.linalg import solve_discrete_are
 import yaml
 
 PERIOD = 0.002
 PERIOD_RANGE = (0.0015, 0.0025)
+WHEEL_REFERENCE_LIMIT = 80.0
+LONGITUDINAL_ACCELERATION_LIMIT = 0.5
+YAW_ACCELERATION_LIMIT = 2.0
+LEAN_LIMIT_DEG = 6.0
+CAP_PITCH_DEG = 25.0
+PI_SCALE = 4.0
 BEGIN = '    # BEGIN DERIVED MODEL AND GAINS'
 END = '    # END DERIVED MODEL AND GAINS'
 
@@ -65,17 +72,7 @@ def solve_lqr(ad, bd, q, r):
     ctrb = np.hstack([np.linalg.matrix_power(ad, order) @ bd for order in range(len(ad))])
     if np.linalg.matrix_rank(ctrb) != len(ad):
         raise ValueError('Sampled model is uncontrollable')
-    p = q.copy()
-    for _ in range(100_000):
-        gain = np.linalg.solve(r + bd.T @ p @ bd, bd.T @ p @ ad)
-        closed = ad - bd @ gain
-        updated = q + gain.T @ r @ gain + closed.T @ p @ closed
-        if np.linalg.norm(updated - p, np.inf) <= 1e-13 * np.linalg.norm(updated, np.inf):
-            p = updated
-            break
-        p = updated
-    else:
-        raise ValueError('DARE iteration failed to converge')
+    p = solve_discrete_are(ad, bd, q, r)
     gain = np.linalg.solve(r + bd.T @ p @ bd, bd.T @ p @ ad)
     poles = np.linalg.eigvals(ad - bd @ gain)
     if not np.isfinite(gain).all() or not np.all(np.abs(poles) < 1):
@@ -161,7 +158,7 @@ def derive(urdf_bytes, world, input_weight_scale=1.0):
     a[:2, 2:] = np.eye(2)
     a[2:, 1] = p
     b = np.array([[0.0], [0.0], [q[0]], [q[1]]])
-    cancel = abs(p[1] * np.deg2rad(5) / q[1])
+    cancel = abs(p[1] * np.deg2rad(CAP_PITCH_DEG) / q[1])
     caps = [min(cancel, float(joint.find('limit').attrib['effort'])) for joint in wheels]
     if any(not np.isfinite(cap) or cap <= 0 for cap in caps):
         raise ValueError('Invalid wheel torque cap')
@@ -171,7 +168,8 @@ def derive(urdf_bytes, world, input_weight_scale=1.0):
     ad, bd = zoh(a, b, PERIOD)
     gain, poles = solve_lqr(ad, bd, np.diag(weights), np.array([[input_weight]]))
     bandwidth = min(-np.log(abs(poles))) / (6 * PERIOD)
-    pi = [float(2 * bandwidth), float(bandwidth**2), float(bandwidth)]
+    pi = [float(PI_SCALE * 2 * bandwidth), float(PI_SCALE * bandwidth**2),
+          float(PI_SCALE * bandwidth)]
     parameters = {
         'sample_period_s': PERIOD, 'period_min_s': PERIOD_RANGE[0], 'period_max_s': PERIOD_RANGE[1],
         'wheel_radius_m': radius, 'wheel_track_m': float(track), 'pitch_equilibrium_rad': equilibrium,
@@ -280,7 +278,12 @@ def saturation_check(parameters, plant, measurements, drive):
     gain = np.array(parameters['lqr_k'])
     radius, track = parameters['wheel_radius_m'], parameters['wheel_track_m']
     caps = np.array(parameters['wheel_effort_max_nm'])
-    bounds = np.array([0.05, 0.30])
+    linear = drive.get('linear.x', {})
+    angular = drive.get('angular.z', {})
+    bounds = np.array([
+        linear.get('max_acceleration', LONGITUDINAL_ACCELERATION_LIMIT),
+        angular.get('max_acceleration', YAW_ACCELERATION_LIMIT),
+    ])
     pitch_ff = parameters['pitch_ff_rad_per_mps2']
     eff_ff = parameters['longitudinal_ff_nm_per_mps2']
     yaw_ff = parameters['yaw_ff_nm_per_radps2']
@@ -288,17 +291,18 @@ def saturation_check(parameters, plant, measurements, drive):
     delays = [int(np.ceil(measurements[key] / (dt * 1e9))) for key in
               ('imu_age_max_ns', 'encoder_age_max_ns', 'reference_delay_max_ns')]
     imu_delay, encoder_delay, reference_delay = delays
-    linear = drive.get('linear.x', {})
-    angular = drive.get('angular.z', {})
     forward, reverse = linear.get('max_velocity', 0.02), linear.get('min_velocity', -0.02)
     left_turn, right_turn = angular.get('max_velocity', 0.10), angular.get('min_velocity', -0.10)
     results = {}
+    long_accel = min(bounds[0], np.deg2rad(LEAN_LIMIT_DEG) / pitch_ff)
     for name, demand in [('forward', [forward, 0.0]), ('reverse', [reverse, 0.0]),
                          ('left', [0.0, left_turn]), ('right', [0.0, right_turn]),
                          ('combined', [forward, left_turn])]:
         demand = np.array(demand)
         demand_peak_wheel = (abs(demand[0]) + track * abs(demand[1]) / 2) / radius
-        settled_reference = demand / max(1.0, demand_peak_wheel)
+        settled_reference = demand / max(1.0, demand_peak_wheel / WHEEL_REFERENCE_LIMIT)
+        hold_time = max(abs(demand[0]) / long_accel, abs(demand[1]) / bounds[1]) + 2.0
+        stop_time = hold_time + max(abs(demand[0]) / long_accel, abs(demand[1]) / bounds[1]) + 1.0
         state = np.zeros(5)
         states = [state.copy()] * (max(imu_delay, encoder_delay) + 1)
         commands = [np.zeros(2)] * (reference_delay + 1)
@@ -308,15 +312,15 @@ def saturation_check(parameters, plant, measurements, drive):
         settled_error = np.zeros(2)
         stop_error = np.zeros(2)
         saturation_steps = 0
-        for index in range(round(5.5 / dt)):
+        for index in range(round((stop_time + 5.0) / dt)):
             elapsed = index * dt
-            target = demand if elapsed < 3.0 else np.zeros(2)
+            target = demand if elapsed < hold_time else np.zeros(2)
             limited = limited + np.clip(target - limited, -bounds * dt, bounds * dt)
             commands.append(limited.copy())
             commands.pop(0)
             vref, yawref = commands[0]
             wheel_ref = np.array([vref - track * yawref / 2, vref + track * yawref / 2]) / radius
-            reference = commands[0] / max(1.0, float(np.max(np.abs(wheel_ref))))
+            reference = commands[0] / max(1.0, float(np.max(np.abs(wheel_ref))) / WHEEL_REFERENCE_LIMIT)
             enc_x, enc_pitch, enc_v, enc_rate, yaw = states[-1 - encoder_delay]
             _, pitch, _, pitch_rate, _ = states[-1 - imu_delay]
             x = enc_x + radius * (pitch - enc_pitch)
@@ -325,11 +329,12 @@ def saturation_check(parameters, plant, measurements, drive):
             raw = (reference - old_reference) / dt + pi[:, 0] * error + integral
             old_reference = reference
             accel = np.clip(raw, -bounds, bounds)
-            accel[0] = np.clip(accel[0], -np.deg2rad(2) / pitch_ff, np.deg2rad(2) / pitch_ff)
+            accel[0] = np.clip(accel[0], -np.deg2rad(LEAN_LIMIT_DEG) / pitch_ff,
+                               np.deg2rad(LEAN_LIMIT_DEG) / pitch_ff)
             xref = np.clip(xref + dt * reference[0], x - 0.05, x + 0.05)
-            reserved = np.clip(-gain @ [0, pitch, speed, pitch_rate] / 2, -min(caps), min(caps))
+            reserved = np.clip(-(gain[1] * pitch + gain[3] * pitch_rate) / 2, -min(caps), min(caps))
             motion = (-gain[0] * (x - xref) + gain[1] * pitch_ff * accel[0] +
-                      gain[2] * reference[0] + eff_ff * accel[0])
+                      gain[2] * (reference[0] - speed) + eff_ff * accel[0])
             differential = yaw_ff * accel[1]
             increments = np.array([motion - differential, motion + differential]) / 2
             scale = 1.0
@@ -346,9 +351,9 @@ def saturation_check(parameters, plant, measurements, drive):
             states.append(state.copy())
             states.pop(0)
             peak = max(peak, abs(state[1] + parameters['pitch_equilibrium_rad']))
-            if 2.5 <= elapsed < 3.0:
+            if hold_time - 0.5 <= elapsed < hold_time:
                 settled_error = np.maximum(settled_error, np.abs(state[[2, 4]] - settled_reference))
-            if elapsed >= 5.0:
+            if elapsed >= stop_time:
                 stop_error = np.maximum(stop_error, np.abs(state[[2, 4]]))
             if peak >= np.deg2rad(35):
                 break

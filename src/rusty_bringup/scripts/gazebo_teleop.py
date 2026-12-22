@@ -47,7 +47,7 @@ def main():
         package = 'teleop_twist_keyboard'
         executable = Path(get_package_prefix(package)) / 'lib' / package / package
         os.execv(executable, [str(executable), '--ros-args', '-p', 'stamped:=true',
-                             '-p', 'use_sim_time:=true', '-p', 'speed:=0.03', '-p', 'turn:=0.15',
+                             '-p', 'use_sim_time:=true', '-p', 'speed:=3.0', '-p', 'turn:=15.0',
                              '-r', f'cmd_vel:={topic}'])
     except (KeyboardInterrupt, ExternalShutdownException):
         return 130

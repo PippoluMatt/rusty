@@ -1,5 +1,5 @@
 {
-  "model_sha256": "aa0d6aab2051c1aa646a19ea9205b275c1199ae1ab6ed3b81db9cd48ee492a50",
+  "model_sha256": "3fb1a2f9ef4f6d10bcef13caf4f18c47e0f7faf4c95964fd9359e6f9aca6ebf7",
   "gravity_mps2": 9.80665,
   "body_mass_kg": 2.01483,
   "body_com_height_m": 0.06278404179148143,
@@ -18,24 +18,24 @@
     2500.0,
     16.0
   ],
-  "r_seed": 87.16717011141901,
-  "r_scale": 16.0,
-  "r": 1394.6747217827042,
+  "r_seed": 3.486686804456761,
+  "r_scale": 400.0,
+  "r": 1394.6747217827044,
   "nominal_poles": [
     [
-      0.9376194938549767,
+      0.9376194938550058,
       0.0
     ],
     [
-      0.9849194641977205,
+      0.9849194641977435,
       0.0
     ],
     [
-      0.9903571728389885,
+      0.9903571728390476,
       0.0
     ],
     [
-      0.9991989045272247,
+      0.9991989045271611,
       0.0
     ]
   ],
@@ -79,7 +79,7 @@
       -179.0256832367884
     ]
   ],
-  "measured_max_pole_magnitude": 0.9999008107976567,
+  "measured_max_pole_magnitude": 0.9999463154955062,
   "measurements": {
     "period_min_ns": 2000000,
     "period_max_ns": 2000000,
@@ -103,27 +103,27 @@
   },
   "sampled_motion": {
     "forward": {
-      "peak_pitch_deg": 1.650958187706471,
+      "peak_pitch_deg": 7.904018135345959,
       "saturation_steps": 0,
       "settled_error": [
-        0.00013262253310340755,
+        0.0044579837968306,
         0.0
       ],
       "stop_error": [
-        9.214647828987851e-05,
+        0.004905628620375412,
         0.0
       ],
       "passed": true
     },
     "reverse": {
-      "peak_pitch_deg": 1.651453749673879,
+      "peak_pitch_deg": 7.927720365083687,
       "saturation_steps": 0,
       "settled_error": [
-        0.00013262253310340755,
+        0.0044579837968306,
         0.0
       ],
       "stop_error": [
-        9.214647828987851e-05,
+        0.004905628620375412,
         0.0
       ],
       "passed": true
@@ -133,11 +133,11 @@
       "saturation_steps": 0,
       "settled_error": [
         0.0,
-        6.739725966931065e-06
+        0.004228175527206446
       ],
       "stop_error": [
         0.0,
-        5.640449847025002e-06
+        0.002334894865483145
       ],
       "passed": true
     },
@@ -146,31 +146,42 @@
       "saturation_steps": 0,
       "settled_error": [
         0.0,
-        6.739725966931065e-06
+        0.004228175527206446
       ],
       "stop_error": [
         0.0,
-        5.640449847025002e-06
+        0.002334894865483145
       ],
       "passed": true
     },
     "combined": {
-      "peak_pitch_deg": 1.6534779028917475,
+      "peak_pitch_deg": 7.777392015325757,
       "saturation_steps": 0,
       "settled_error": [
-        9.814337194323508e-05,
-        1.385793410724201e-05
+        0.0004255348538038106,
+        0.0038305990258802325
       ],
       "stop_error": [
-        7.182531930830576e-05,
-        1.4918984470940104e-05
+        0.002337610104183529,
+        0.002680388092870218
       ],
       "passed": true
     }
   },
-  "controllers_sha256": "ba6408c8e48a4f9e373569c5f8efa54b844a9415de60c01e84ddbcb41e7d651b",
+  "controllers_sha256": "33a301046ad896f1ef88a396f1703af33fbc2a1ed664d09652731a5c0fa07eb4",
   "world_sha256": "110383cfe7e3b22dfa9ad0889e6b2e7dff1ebf992ab55568d38ced7928635e3f",
-  "date": "2026-12-14",
+  "date": "2026-12-15",
+  "combined_motion": {
+    "max_speed_error_mps": 6.074132492113471e-05,
+    "max_yaw_error_radps": 0.0005607066246056669,
+    "max_reference_radps": 1.0,
+    "max_effort_nm": 0.016516,
+    "peak_pitch_deg": 1.6331016034613854,
+    "max_imu_age_ns": 2000000,
+    "stopped_speed_mps": 3.3e-05,
+    "stopped_yaw_radps": 0.003965,
+    "stopped_reference_radps": 0.0
+  },
   "gazebo_trials": {
     "timing": {
       "passed": true,
@@ -341,17 +352,6 @@
         "zero_observations": 1
       }
     }
-  },
-  "combined_motion": {
-    "max_speed_error_mps": 6.074132492113471e-05,
-    "max_yaw_error_radps": 0.0005607066246056669,
-    "max_reference_radps": 1.0,
-    "max_effort_nm": 0.016516,
-    "peak_pitch_deg": 1.6331016034613854,
-    "max_imu_age_ns": 2000000,
-    "stopped_speed_mps": 3.3e-05,
-    "stopped_yaw_radps": 0.003965,
-    "stopped_reference_radps": 0.0
   },
   "keyboard": {
     "forward_default": {

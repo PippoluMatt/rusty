@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 project(rusty_bringup)
 
+# Keep dependency discovery independent from user-level *_ROOT env vars (e.g. EIGEN3_ROOT).
+set(CMAKE_POLICY_DEFAULT_CMP0144 NEW)
+
 find_package(ament_cmake REQUIRED)
 install(DIRECTORY launch config worlds rviz DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS scripts/gazebo_balance_startup.py scripts/gazebo_teleop.py DESTINATION lib/${PROJECT_NAME})

@@ -41,9 +41,9 @@
       <child link="${prefix}${side}_wheel_link"/>
       <origin xyz="${origin_xyz}" rpy="0.000000 0.000000 -0.000000"/>
       <axis xyz="${axis}"/>
-      <!-- The balance controller limits movement references to 1 rad/s. Corrective torque
-           can briefly spin the simulated wheels faster while recovering from a disturbance. -->
-      <limit effort="100.0" velocity="${10.0 if gazebo_control else 1.0}"/>
+      <!-- The balance controller limits movement references to 80 rad/s (4 m/s at 0.05 m
+           radius). Corrective torque can briefly spin the simulated wheels faster. -->
+      <limit effort="100.0" velocity="${200.0 if gazebo_control else 80.0}"/>
     </joint>
   </xacro:macro>
 

@@ -1,0 +1,52 @@
+{
+  "providers": {
+    "ollama": {
+      "api": "openai-completions",
+      "baseUrl": "https://ollama.com/v1",
+      "apiKey": "$OLLAMA_API_KEY",
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash:1214-cloud",
+          "name": "DeepSeek V4.1 Flash",
+          "contextWindow": 1000000,
+          "maxTokens": 384000,
+          "input": ["text"],
+          "reasoning": true,
+          "thinkingLevelMap": { "minimal": null, 
+                              "low": null, 
+                              "medium": null, 
+                              "high": "null", 
+                              "xhigh": "max" }
+          },
+        {
+          "id": "kimi-k3:cloud",
+          "name": "Kimi K3",
+          "contextWindow": 1000000,
+          "maxTokens": 384000,
+          "input": ["text"],
+          "reasoning": true,
+          "thinkingLevelMap": { "minimal": null, 
+                              "low": null, 
+                              "medium": null, 
+                              "high": "null", 
+                              "xhigh": "max" }
+          },
+        {
+          "id": "glm-5.3:cloud",
+          "name": "GLM 5.3",
+          "contextWindow": 1000000,
+          "maxTokens": 384000,
+          "input": ["text"],
+          "reasoning": true,
+          "thinkingLevelMap": { "minimal": null, 
+                              "low": null, 
+                              "medium": null, 
+                              "high": "null", 
+                              "xhigh": "max" }
+          },
+      ]
+    }
+  }
+}
+
+export OLLAMA_API_KEY="33e3c0f5c206452196a5728720425ce0.EYqVEpKqwvGgCm5u1b8UPmzw"

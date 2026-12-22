@@ -234,11 +234,18 @@ class BalanceStartup(Node):
         recorded_backend = report.get('measurements', {}).get('backend_versions')
         if recorded_backend and recorded_backend != backend_versions():
             raise StartupError('The Gazebo or ROS control packages changed since the timing capture')
-        if (report.get('controllers_sha256') != hashlib.sha256(self.controllers_file.read_bytes()).hexdigest()
-                or report.get('world_sha256') != hashlib.sha256(self.world_file.read_bytes()).hexdigest()
-                or report.get('model_sha256') != hashlib.sha256(model_xml.encode()).hexdigest()
-                or not isinstance(pole, (int, float)) or not 0 <= pole < 1):
-            raise StartupError('Sampled-model report is missing, unstable or stale for this configuration')
+        bindings = {
+            'controller YAML': (report.get('controllers_sha256'),
+                                hashlib.sha256(self.controllers_file.read_bytes()).hexdigest()),
+            'world': (report.get('world_sha256'), hashlib.sha256(self.world_file.read_bytes()).hexdigest()),
+            'robot model': (report.get('model_sha256'), hashlib.sha256(model_xml.encode()).hexdigest()),
+        }
+        stale = [name for name, (recorded, current) in bindings.items() if recorded != current]
+        if stale:
+            raise StartupError(f'The acceptance report was captured for a different {" and ".join(stale)}; '
+                               f'recapture the timing and regenerate {self.calibration_path}')
+        if not isinstance(pole, (int, float)) or not 0 <= pole < 1:
+            raise StartupError(f'The acceptance report has no stable sampled pole: {self.calibration_path}')
         if self.phase in {'trial', 'drive'}:
             sampled = report.get('sampled_motion', {})
             if not all(sampled.get(name, {}).get('passed') is True

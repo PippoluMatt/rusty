@@ -21,7 +21,7 @@ rusty_lqr:
     imu_frame: imu_link
     enable_effort: false
     # BEGIN DERIVED MODEL AND GAINS
-    # model_sha256 "aa0d6aab2051c1aa646a19ea9205b275c1199ae1ab6ed3b81db9cd48ee492a50"
+    # model_sha256 "3fb1a2f9ef4f6d10bcef13caf4f18c47e0f7faf4c95964fd9359e6f9aca6ebf7"
     # gravity_mps2 9.80665
     # body_mass_kg 2.01483
     # body_com_height_m 0.06278404179148143
@@ -29,10 +29,10 @@ rusty_lqr:
     # wheel_masses_kg [0.152865, 0.152865]
     # wheel_spin_inertias_kg_m2 [0.00019538, 0.00019538]
     # q_diagonal [399.99999999999994, 820.701587502936, 2500.0, 16.0]
-    # r_seed 87.16717011141901
-    # r_scale 16.0
-    # r 1394.6747217827042
-    # nominal_poles [[0.9376194938549767, 0.0], [0.9849194641977205, 0.0], [0.9903571728389885, 0.0], [0.9991989045272247, 0.0]]
+    # r_seed 3.486686804456761
+    # r_scale 400.0
+    # r 1394.6747217827044
+    # nominal_poles [[0.9376194938550058, 0.0], [0.9849194641977435, 0.0], [0.9903571728390476, 0.0], [0.9991989045271611, 0.0]]
     sample_period_s: 0.002
     period_min_s: 0.0015
     period_max_s: 0.0025
@@ -43,10 +43,10 @@ rusty_lqr:
     longitudinal_ff_nm_per_mps2: 0.1238432
     pitch_ff_rad_per_mps2: 0.20180225100540314
     yaw_ff_nm_per_radps2: 0.005302795051403995
-    lqr_k: [-0.5119518365744818, -3.10247952830951, -1.4670860238700894, -0.3847592685728684]
-    wheel_effort_max_nm: [0.05355419935697271, 0.05355419935697271]
-    speed_pi: [0.13356942020421683, 0.004460197503422662, 0.06678471010210842]
-    yaw_pi: [0.13356942020421683, 0.004460197503422662, 0.06678471010210842]
+    lqr_k: [-0.5119518366119098, -3.1024795283112403, -1.467086023874542, -0.38475926857317977]
+    wheel_effort_max_nm: [0.26777099678486355, 0.26777099678486355]
+    speed_pi: [0.5342776808593119, 0.017840790016525297, 0.26713884042965597]
+    yaw_pi: [0.5342776808593119, 0.017840790016525297, 0.26713884042965597]
     # END DERIVED MODEL AND GAINS
 
 diff_drive_controller:
@@ -65,16 +65,16 @@ diff_drive_controller:
     publish_rate: 50.0
     cmd_vel_timeout: 0.5
     linear.x:
-      min_velocity: -0.04
-      max_velocity: 0.04
-      max_acceleration: 0.05
-      max_acceleration_reverse: -0.05
-      max_deceleration: -0.05
-      max_deceleration_reverse: 0.05
+      min_velocity: -4.0
+      max_velocity: 4.0
+      max_acceleration: 0.5
+      max_acceleration_reverse: -0.5
+      max_deceleration: -0.5
+      max_deceleration_reverse: 0.5
     angular.z:
-      min_velocity: -0.20
-      max_velocity: 0.20
-      max_acceleration: 0.30
-      max_acceleration_reverse: -0.30
-      max_deceleration: -0.30
-      max_deceleration_reverse: 0.30
+      min_velocity: -20.0
+      max_velocity: 20.0
+      max_acceleration: 2.0
+      max_acceleration_reverse: -2.0
+      max_deceleration: -2.0
+      max_deceleration_reverse: 2.0

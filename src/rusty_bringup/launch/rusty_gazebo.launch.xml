@@ -23,11 +23,13 @@
     <param name="use_sim_time" value="true"/>
     <param name="robot_description" value="$(command 'xacro $(var urdf) gazebo_control:=true controllers_file:=$(var controllers_file)')"/>
   </node>
-  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
-    <arg name="gz_args" value="-s $(var world)"/>
-    <arg name="on_exit_shutdown" value="true"/>
-  </include>
-  <executable if="$(var gui)" cmd="gz sim -g" output="screen"/>
+  <!-- Invoke the simulators directly: the ros_gz_sim include uses shell=True
+       and gz sim -g wraps gz-sim-gui-client, so launch signals only reach the
+       wrapper and orphan the simulator processes and their ROS probe node. -->
+  <executable cmd="gz sim -s $(var world) --force-version 10" name="gazebo" output="screen" on_exit="shutdown"/>
+  <executable if="$(var gui)" name="gz"
+              cmd="$(find-pkg-prefix gz_sim_vendor)/opt/gz_sim_vendor/libexec/gz/sim10/gz-sim-gui-client"
+              output="screen"/>
   <node pkg="ros_gz_bridge" exec="parameter_bridge" name="rusty_gazebo_bridge" output="screen">
     <remap from="/rusty/imu" to="$(var imu_topic)"/>
     <param name="config_file" value="$(var bridge)"/>

@@ -42,7 +42,7 @@ Source ROS first so `xacro` is importable (`source /opt/ros/lyrical/setup.bash`)
 | Timestep / integrator | 0.002 s, `implicitfast` |
 
 MuJoCo has no actuator velocity limit, so the URDF value ships as
-`<numeric name="<joint>_velocity_limit" data="1"/>`; the controller must clamp commands.
+`<numeric name="<joint>_velocity_limit" data="80"/>`; the controller must clamp commands.
 
 ## Source mapping
 

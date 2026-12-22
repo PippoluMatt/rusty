@@ -127,7 +127,7 @@
     <child link="right_wheel_link"/>
     <origin xyz="-0.000564 -0.117000 -0.065436" rpy="0.000000 0.000000 -0.000000"/>
     <axis xyz="0.000000 1.000000 0.000000"/>
-    <limit effort="100.0" velocity="1.00"/>
+    <limit effort="100.0" velocity="80.00"/>
   </joint>
 
   <joint name="left_wheel_joint" type="continuous">
@@ -135,7 +135,7 @@
     <child link="left_wheel_link"/>
     <origin xyz="-0.000564 0.117000 -0.065436" rpy="0.000000 0.000000 -0.000000"/>
     <axis xyz="-0.000000 1.000000 0.000000"/>
-    <limit effort="100.0" velocity="1.00"/>
+    <limit effort="100.0" velocity="80.00"/>
   </joint>
 
   <joint name="base_imu_joint" type="fixed">

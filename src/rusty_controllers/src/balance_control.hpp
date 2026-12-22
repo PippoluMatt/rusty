@@ -11,9 +11,9 @@ using Wheels = std::array<double, 2>;
 constexpr double kUprightPitch = 5.0 * std::numbers::pi / 180.0;
 constexpr double kUprightPitchRate = 0.25;
 constexpr double kTiltCutoff = 35.0 * std::numbers::pi / 180.0;
-constexpr double kWheelReferenceLimit = 1.0;
-constexpr double kLongitudinalAccelerationLimit = 0.05;
-constexpr double kYawAccelerationLimit = 0.30;
+constexpr double kWheelReferenceLimit = 80.0;
+constexpr double kLongitudinalAccelerationLimit = 0.5;
+constexpr double kYawAccelerationLimit = 2.0;
 
 struct BalanceGains
 {

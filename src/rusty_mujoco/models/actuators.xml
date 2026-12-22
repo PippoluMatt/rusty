@@ -9,7 +9,7 @@
   <!-- MuJoCo actuators have no velocity limit, so the URDF value ships as
        metadata: clamp the command yourself when |qd| reaches this value. -->
   <custom>
-    <numeric name="right_wheel_joint_velocity_limit" data="1"/>
-    <numeric name="left_wheel_joint_velocity_limit" data="1"/>
+    <numeric name="right_wheel_joint_velocity_limit" data="80"/>
+    <numeric name="left_wheel_joint_velocity_limit" data="80"/>
   </custom>
 </mujoco>

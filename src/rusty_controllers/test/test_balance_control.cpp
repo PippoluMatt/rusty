@@ -30,14 +30,14 @@ TEST(BalanceControl, PitchAndEncoderSigns)
 TEST(BalanceControl, YawDirectionAndSharedReferenceLimit)
 {
     BalanceControl control;
-    const auto output = control.step(kGains, {{}, {}, {-2.0, 2.0}, 0.0, 0.0, 0.002});
-    EXPECT_EQ(output.references, (Wheels{-1.0, 1.0}));
+    const auto output = control.step(kGains, {{}, {}, {-160.0, 160.0}, 0.0, 0.0, 0.002});
+    EXPECT_EQ(output.references, (Wheels{-80.0, 80.0}));
     EXPECT_LT(output.effort[0], 0.0);
     EXPECT_GT(output.effort[1], 0.0);
     EXPECT_DOUBLE_EQ(output.effort[0], -output.effort[1]);
     control.reset();
-    const auto unequal = control.step(kGains, {{}, {}, {1.0, 2.0}, 0.0, 0.0, 0.002});
-    EXPECT_EQ(unequal.references, (Wheels{0.5, 1.0}));
+    const auto unequal = control.step(kGains, {{}, {}, {80.0, 160.0}, 0.0, 0.0, 0.002});
+    EXPECT_EQ(unequal.references, (Wheels{40.0, 80.0}));
 }
 
 TEST(BalanceControl, AllocationPreservesPriorityWithUnequalCaps)
